@@ -1,0 +1,29 @@
+{
+ "messages": [
+  {
+   "@type": "/evmos.inflation.v1.MsgUpdateParams",
+   "authority": "evmos10d07y265gmmuvt4z0w9aw880jnsr700jcrztvm",
+   "params": {
+    "mint_denom": "anvm",
+    "exponential_calculation": {
+     "a": "0",
+     "r": "0",
+     "c": "11826000",
+     "bonding_target": "0.660000000000000000",
+     "max_variance": "0.000000000000000000"
+    },
+    "inflation_distribution": {
+     "staking_rewards": "1",
+     "usage_incentives": "0",
+     "community_pool": "0"
+    },
+    "enable_inflation": true
+   }
+  }
+ ],
+ "metadata": "",
+ "deposit": "50000000anvm",
+ "expedited": true,
+ "title": "Enable inflation: flat 10,800 NVM/day (whitepaper 5.1)",
+ "summary": "Enable x/inflation with flat emission matching the whitepaper: 0.5 NVM/block = 10,800 NVM/day (~3.94M/yr), 100% to staking rewards. a=0, r=0, c=11826000 (provision = c/3/365 per daily epoch)."
+}

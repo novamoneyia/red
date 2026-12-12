@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaMoney IDE — User Guide</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg2: #12121a;
+            --bg3: #1a1a2e;
+            --border: #2a2a3e;
+            --text: #e0e0e0;
+            --text2: #8888aa;
+            --text3: #6a6a8a;
+            --accent: #8b5cf6;
+            --accent2: #a855f7;
+            --green: #2ecc71;
+            --blue: #3498db;
+            --yellow: #f39c12;
+            --orange: #e67e22;
+            --red: #e74c3c;
+            --mono: 'Courier New', monospace;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header h1 { font-size: 18px; color: var(--accent2); font-weight: 700; }
+        .header h1 span { color: var(--text2); font-weight: 400; font-size: 13px; }
+        .header-links { display: flex; gap: 10px; }
+        .header-links a {
+            color: var(--text2); font-size: 13px; padding: 6px 12px;
+            border: 1px solid var(--border); border-radius: 6px; transition: all 0.2s; text-decoration: none;
+        }
+        .header-links a:hover { color: var(--text); border-color: var(--accent); }
+
+        /* Language dropdown */
+        .lang-dropdown { position: relative; }
+        .lang-btn {
+            background: var(--bg3); border: 1px solid var(--border); color: var(--text2);
+            padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;
+            font-weight: 600; display: flex; align-items: center; gap: 6px;
+        }
+        .lang-btn:hover { border-color: var(--accent); color: var(--text); }
+        .lang-menu {
+            display: none; position: absolute; top: calc(100% + 6px); right: 0;
+            background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+            overflow: hidden; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 100;
+        }
+        .lang-dropdown.open .lang-menu { display: block; }
+        .lang-menu button {
+            display: block; width: 100%; text-align: left; background: none;
+            border: none; color: var(--text2); padding: 10px 16px; font-size: 13px;
+            cursor: pointer; font-weight: 500;
+        }
+        .lang-menu button:hover { background: var(--bg3); color: var(--text); }
+        .lang-menu button.active { color: var(--accent); background: rgba(139,92,246,0.1); }
+
+        /* Content */
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px 24px 80px;
+        }
+
+        /* Sections */
+        h2 {
+            font-size: 24px;
+            color: var(--accent2);
+            margin: 40px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        h2:first-of-type { margin-top: 16px; }
+        h3 {
+            font-size: 18px;
+            color: var(--text);
+            margin: 28px 0 12px;
+        }
+        h4 {
+            font-size: 15px;
+            color: var(--blue);
+            margin: 20px 0 8px;
+        }
+        p { margin-bottom: 12px; color: var(--text); }
+        strong { color: var(--accent2); }
+
+        /* Lists */
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 6px; }
+
+        /* Tables */
+        table {
+            width: 100%; border-collapse: collapse;
+            margin: 12px 0 20px; font-size: 14px;
+        }
+        th {
+            text-align: left; padding: 10px 14px;
+            background: var(--bg3); color: var(--text2);
+            font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 10px 14px; border-bottom: 1px solid var(--border);
+        }
+        tr:hover { background: rgba(255,255,255,0.02); }
+
+        /* Code */
+        code {
+            background: var(--bg3); color: var(--green); padding: 2px 6px;
+            border-radius: 4px; font-family: var(--mono); font-size: 13px;
+        }
+        pre {
+            background: var(--bg3); border: 1px solid var(--border);
+            border-radius: 8px; padding: 16px; overflow-x: auto;
+            margin: 12px 0 20px; font-family: var(--mono); font-size: 13px;
+            line-height: 1.5;
+        }
+        pre code { background: none; padding: 0; }
+
+        /* Blockquote / Tips */
+        blockquote {
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            margin: 12px 0 20px;
+            background: rgba(139,92,246,0.05);
+            border-radius: 0 8px 8px 0;
+            color: var(--text2);
+            font-size: 14px;
+        }
+
+        /* Info cards */
+        .info-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0 20px;
+        }
+        .info-card.warning {
+            border-color: var(--yellow);
+            background: rgba(243,156,18,0.05);
+        }
+        .info-card.success {
+            border-color: var(--green);
+            background: rgba(46,204,113,0.05);
+        }
+
+        /* Layout diagram */
+        .diagram {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text2);
+            overflow-x: auto;
+            white-space: pre;
+            margin: 12px 0 20px;
+            line-height: 1.4;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block; padding: 3px 8px; border-radius: 4px;
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+        }
+        .badge-blue { background: rgba(52,152,219,0.2); color: var(--blue); }
+        .badge-orange { background: rgba(230,126,34,0.2); color: var(--orange); }
+        .badge-green { background: rgba(46,204,113,0.2); color: var(--green); }
+
+        /* Key shortcuts */
+        kbd {
+            background: var(--bg3); border: 1px solid var(--border);
+            border-radius: 4px; padding: 2px 8px; font-family: var(--mono);
+            font-size: 12px; color: var(--text);
+        }
+
+        /* Links */
+        a { color: var(--blue); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* Back to top */
+        .back-top {
+            position: fixed; bottom: 24px; right: 24px;
+            background: var(--accent); color: white; border: none;
+            width: 40px; height: 40px; border-radius: 50%;
+            cursor: pointer; font-size: 18px; display: none;
+            align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .back-top.visible { display: flex; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { flex-direction: column; gap: 10px; align-items: flex-start; }
+            .content { padding: 20px 16px 60px; }
+            h2 { font-size: 20px; }
+            pre { font-size: 12px; padding: 12px; }
+            table { font-size: 12px; }
+            th, td { padding: 8px 10px; }
+        }
+
+        /* Language visibility */
+        .lang-en, .lang-es, .lang-pt { display: none; }
+        body.en .lang-en { display: block; }
+        body.es .lang-es { display: block; }
+        body.pt .lang-pt { display: block; }
+        body.en table.lang-en,
+        body.es table.lang-es,
+        body.pt table.lang-pt { display: table; }
+        body.en span.lang-en,
+        body.es span.lang-es,
+        body.pt span.lang-pt { display: inline; }
+    </style>
+</head>
+<body class="en">
+
+<!-- Header -->
+<div class="header">
+    <div class="header-left">
+        <h1>NovaMoney <span>IDE Guide</span></h1>
+        <div class="header-links">
+            <a href="https://ide.testnet.novamoney.io/">IDE</a>
+            <a href="/">Explorer</a>
+            <a href="dashboard.html">Dashboard</a>
+        </div>
+    </div>
+    <div class="lang-dropdown" id="langDrop">
+        <button class="lang-btn" data-class="toggle:open" data-target="#langDrop">
+            <span id="langCurrent">EN</span> &#9662;
+        </button>
+        <div class="lang-menu">
+            <button data-call="setLang" data-args="[&quot;en&quot;]">English</button>
+            <button data-call="setLang" data-args="[&quot;es&quot;]">Espanol</button>
+            <button data-call="setLang" data-args="[&quot;pt&quot;]">Portugues</button>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════ -->
+<!-- ENGLISH -->
+<!-- ═══════════════════════════════════════ -->
+
+<div class="lang-en">
+
+<h2>Overview</h2>
+<p>The NovaMoney Smart Contract IDE is a browser-based development environment for writing, compiling, deploying, and interacting with Solidity smart contracts on the NovaMoney blockchain.</p>
+<p>No installation required. Works directly in your browser with MetaMask.</p>
+
+<div class="info-card success">
+<strong>URL:</strong> <a href="https://ide.testnet.novamoney.io">https://ide.testnet.novamoney.io</a>
+</div>
+
+<h2>Requirements</h2>
+<ul>
+    <li><strong>Browser:</strong> Chrome, Firefox, Brave, or Edge (modern version)</li>
+    <li><strong>Wallet:</strong> MetaMask extension installed</li>
+    <li><strong>NVM Balance:</strong> Sufficient NVM tokens to pay gas fees</li>
+</ul>
+
+<h3>NovaMoney Network Configuration (MetaMask)</h3>
+<table>
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Network Name</td><td>NovaMoney</td></tr>
+    <tr><td>RPC URL</td><td><code>https://rpc.testnet.novamoney.io</code></td></tr>
+    <tr><td>Chain ID</td><td><code>7575757</code></td></tr>
+    <tr><td>Currency Symbol</td><td><code>NVM</code></td></tr>
+    <tr><td>Block Explorer</td><td><code>https://explorer.testnet.novamoney.io</code></td></tr>
+</table>
+<blockquote>The IDE will automatically prompt you to add the NovaMoney network if it's not configured.</blockquote>
+
+<h2>Interface Layout</h2>
+<div class="diagram">+------------------------------------------+------------------+
+|              HEADER                       |  Connect Wallet  |
++------------------------------------------+------------------+
+|  TOOLBAR: Compiler | EVM | Optimize | Compile | Deploy      |
+|  TEMPLATES: ERC-20 | ERC-721 | Storage | MultiSig | Stable  |
++------------------------------------------+------------------+
+|                              |  Output | Deploy | Interact | ABI |
+|       CODE EDITOR            |------------------------------------|
+|       (Monaco Editor)        |          RIGHT PANEL              |
+|       Solidity Syntax        |    (context-dependent content)    |
+|       Highlighting           |                                   |
++------------------------------+------------------------------------+</div>
+
+<h3>Left Panel — Code Editor</h3>
+<ul>
+    <li>Full Solidity syntax highlighting</li>
+    <li>Auto-completion and bracket matching</li>
+    <li>Line numbers and error indicators</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> shortcut to compile</li>
+</ul>
+
+<h3>Right Panel — 4 Tabs</h3>
+<ol>
+    <li><strong>Output</strong> — Compilation logs, errors, and warnings</li>
+    <li><strong>Deploy</strong> — Contract selection, constructor args, gas settings</li>
+    <li><strong>Interact</strong> — Read and write functions of deployed contracts</li>
+    <li><strong>ABI</strong> — Generated ABI and bytecode with copy buttons</li>
+</ol>
+
+<h2>Step-by-Step Guide</h2>
+
+<h3>1. Connect Your Wallet</h3>
+<ol>
+    <li>Click <strong>Connect Wallet</strong> (top right)</li>
+    <li>MetaMask will prompt you to connect</li>
+    <li>If NovaMoney network is not added, accept the prompt to add it</li>
+    <li>Your address will appear in the header when connected</li>
+</ol>
+
+<h3>2. Write or Load a Contract</h3>
+<p><strong>Option A — Write from scratch:</strong> Type your Solidity code directly in the editor.</p>
+<p><strong>Option B — Use a template:</strong> Click one of the template buttons:</p>
+<table>
+    <tr><th>Template</th><th>Description</th></tr>
+    <tr><td>ERC-20 Token</td><td>Standard fungible token with name, symbol, and mint</td></tr>
+    <tr><td>ERC-721 NFT</td><td>Non-fungible token with mint and tokenURI</td></tr>
+    <tr><td>Simple Storage</td><td>Basic get/set value contract for learning</td></tr>
+    <tr><td>MultiSig Wallet</td><td>Multi-signature wallet with confirmations</td></tr>
+    <tr><td>Stablecoin</td><td>ERC-20 with mint, burn, and minter roles</td></tr>
+</table>
+
+<h3>3. Configure Compiler</h3>
+<table>
+    <tr><th>Setting</th><th>Options</th><th>Recommended</th></tr>
+    <tr><td>Compiler</td><td>v0.8.39</td><td>v0.8.39</td></tr>
+    <tr><td>EVM Version</td><td>Shanghai, Paris, London</td><td><strong>Shanghai</strong> (maximum supported by NovaMoney; Cancun/Prague/Osaka fail with "invalid opcode". In Remix/Hardhat set evmVersion to shanghai)</td></tr>
+    <tr><td>Optimize</td><td>Checkbox</td><td>Enabled (reduces gas)</td></tr>
+</table>
+
+<h3>4. Compile</h3>
+<ol>
+    <li>Click <strong>Compile</strong> (or press <kbd>Ctrl</kbd>+<kbd>S</kbd>)</li>
+    <li>Wait for compilation (~1-3 seconds)</li>
+    <li>Check the <strong>Output</strong> tab for results</li>
+    <li>On success, the <strong>Deploy</strong> button becomes active</li>
+</ol>
+
+<h3>5. Deploy</h3>
+<ol>
+    <li>Go to the <strong>Deploy</strong> tab</li>
+    <li>Select the contract (if multiple contracts in file)</li>
+    <li>Fill in <strong>Constructor Arguments</strong> (if any)</li>
+    <li>Set <strong>Value</strong> to <code>0</code> (unless constructor is payable)</li>
+    <li>Adjust <strong>Gas Settings</strong> if needed (defaults: Gas Limit 3,000,000 / Gas Price 20 Gwei)</li>
+    <li>Click <strong>Deploy Contract</strong></li>
+    <li>Confirm the transaction in MetaMask</li>
+    <li>Wait for block confirmation (~3 seconds)</li>
+    <li>The contract address will appear in green</li>
+</ol>
+<div class="info-card success">After deployment, the contract is <strong>automatically verified</strong> on the NovaMoney Explorer. Anyone can view the source code.</div>
+
+<h3>6. Interact with Functions</h3>
+<p>After deployment, the <strong>Interact</strong> tab loads automatically with all contract functions.</p>
+
+<h4>Function Types</h4>
+<table>
+    <tr><th>Badge</th><th>Description</th><th>Action</th></tr>
+    <tr><td><span class="badge badge-blue">READ</span></td><td>View functions (free, no gas)</td><td>Click <strong>Query</strong></td></tr>
+    <tr><td><span class="badge badge-orange">WRITE</span></td><td>State-changing functions (requires gas)</td><td>Click <strong>Transact</strong></td></tr>
+    <tr><td><span class="badge badge-green">PAYABLE</span></td><td>Accepts NVM with the call</td><td>Click <strong>Transact</strong> + set Value</td></tr>
+</table>
+
+<h3>7. Copy ABI / Bytecode</h3>
+<p>Go to the <strong>ABI</strong> tab and use the copy buttons. Useful for integrating with ethers.js, web3.js, or building frontends.</p>
+
+<h2>Templates Reference</h2>
+
+<h3>ERC-20 Token</h3>
+<p>Standard fungible token implementation.</p>
+<pre><code>Constructor:
+  _name (string):          Token name        → e.g. "NovaSol"
+  _symbol (string):        Token symbol      → e.g. "NSOL"
+  _initialSupply (uint256): Initial supply   → e.g. 100000000
+
+Key Functions:
+  transfer(to, amount)              — Send tokens
+  approve(spender, amount)          — Allow spending
+  transferFrom(from, to, amount)    — Spend approved tokens
+  balanceOf(account)                — Check balance</code></pre>
+
+<h3>ERC-721 NFT</h3>
+<p>Non-fungible token for unique digital assets.</p>
+<pre><code>Constructor:
+  _name (string):   Collection name   → e.g. "NovaArt"
+  _symbol (string): Collection symbol → e.g. "NART"
+
+Key Functions:
+  mint(to, tokenURI)                 — Create new NFT (owner only)
+  transferFrom(from, to, tokenId)    — Transfer NFT
+  tokenURI(tokenId)                  — Get metadata URL</code></pre>
+
+<h3>Simple Storage</h3>
+<pre><code>Constructor:
+  _initialValue (uint256): Starting value → e.g. 42
+
+Key Functions:
+  set(value)  — Store a new value
+  get()       — Read the stored value</code></pre>
+
+<h3>MultiSig Wallet</h3>
+<pre><code>Constructor:
+  _owners (address[]): Array of owner addresses → e.g. 0xABC...,0xDEF...
+  _required (uint256): Confirmations needed     → e.g. 2
+
+Key Functions:
+  submit(to, value, data)  — Propose a transaction
+  confirm(txId)            — Approve a transaction
+  execute(txId)            — Execute after enough confirmations</code></pre>
+
+<h3>Stablecoin</h3>
+<pre><code>Constructor:
+  _name (string):           Token name     → e.g. "NovaDollar"
+  _symbol (string):         Token symbol   → e.g. "nUSD"
+  _initialSupply (uint256): Initial supply → e.g. 1000000
+
+Key Functions:
+  mint(to, amount)         — Create new tokens (minter only)
+  burn(amount)             — Destroy your tokens
+  addMinter(address)       — Authorize new minter (owner only)</code></pre>
+
+<h2>Gas Guide</h2>
+<table>
+    <tr><th>Operation</th><th>Estimated Gas</th><th>Cost (20 Gwei)</th></tr>
+    <tr><td>Simple transfer</td><td>~21,000</td><td>0.00042 NVM</td></tr>
+    <tr><td>ERC-20 deploy</td><td>~800,000</td><td>0.016 NVM</td></tr>
+    <tr><td>ERC-721 deploy</td><td>~1,200,000</td><td>0.024 NVM</td></tr>
+    <tr><td>Complex contract</td><td>~2,000,000+</td><td>0.04+ NVM</td></tr>
+    <tr><td>Token transfer</td><td>~65,000</td><td>0.0013 NVM</td></tr>
+    <tr><td>Approve</td><td>~46,000</td><td>0.00092 NVM</td></tr>
+    <tr><td>Mint</td><td>~70,000</td><td>0.0014 NVM</td></tr>
+</table>
+<blockquote>Gas prices on NovaMoney are very low. A typical contract deployment costs less than 0.05 NVM.</blockquote>
+
+<h2>Keyboard Shortcuts</h2>
+<table>
+    <tr><th>Shortcut</th><th>Action</th></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Compile current code</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Redo</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Find</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>H</kbd></td><td>Find and replace</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>/</kbd></td><td>Toggle comment</td></tr>
+    <tr><td><kbd>Tab</kbd></td><td>Indent</td></tr>
+    <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Unindent</td></tr>
+</table>
+
+<h2>Troubleshooting</h2>
+
+<h3>Compiler says "not ready yet"</h3>
+<p>The Solidity compiler (~8MB) is downloading in the background. Wait 10-15 seconds. You'll see "Compiler ready" in the Output panel.</p>
+
+<h3>MetaMask shows "gas price too low to replace"</h3>
+<p>A previous transaction is stuck. Go to MetaMask &rarr; <strong>Settings &rarr; Advanced &rarr; Clear activity tab data</strong>, then retry.</p>
+
+<h3>Deploy fails with "insufficient funds"</h3>
+<p>Your wallet doesn't have enough NVM to cover gas. You need at least 0.1 NVM for most deployments.</p>
+
+<h3>Query returns "(empty)"</h3>
+<ul>
+    <li>The contract address may be wrong</li>
+    <li>Make sure you compiled the same source code before loading in Interact</li>
+</ul>
+
+<h3>Write transaction reverts</h3>
+<ul>
+    <li>Check you're calling with the correct account (owner-only functions)</li>
+    <li>Verify parameter types match (addresses must start with 0x)</li>
+    <li>Check if the contract is paused</li>
+</ul>
+
+<h2>Useful Links</h2>
+<table>
+    <tr><th>Resource</th><th>URL</th></tr>
+    <tr><td>IDE</td><td><a href="https://ide.testnet.novamoney.io">ide.testnet.novamoney.io</a></td></tr>
+    <tr><td>Block Explorer</td><td><a href="https://explorer.testnet.novamoney.io">explorer.testnet.novamoney.io</a></td></tr>
+    <tr><td>Dashboard</td><td><a href="https://explorer.testnet.novamoney.io/dashboard.html">explorer.testnet.novamoney.io/dashboard</a></td></tr>
+    <tr><td>RPC Endpoint</td><td><code>https://rpc.testnet.novamoney.io</code></td></tr>
+    <tr><td>API Docs</td><td><a href="https://testnet.novamoney.io/api-docs.html">testnet.novamoney.io/api-docs</a></td></tr>
+    <tr><td>GitHub</td><td><a href="https://github.com/SucrePro/redcripto">github.com/SucrePro/redcripto</a></td></tr>
+</table>
+
+<h2>Security Notes</h2>
+<ul>
+    <li><strong>Never share your private keys.</strong> The IDE only interacts with MetaMask; it never has access to your keys.</li>
+    <li><strong>Review constructor arguments carefully</strong> before deploying. Deployed contracts cannot be modified.</li>
+    <li><strong>Test with small amounts first.</strong> Deploy and test with minimal values before going to production.</li>
+    <li><strong>Contracts are auto-verified.</strong> The IDE publishes source code to the explorer so anyone can audit it.</li>
+    <li><strong>Owner functions are powerful.</strong> Functions like mint, pause, and blacklist should only be accessible to trusted addresses.</li>
+</ul>
+
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- ESPANOL -->
+<!-- ═══════════════════════════════════════ -->
+
+<div class="lang-es">
+
+<h2>Descripcion General</h2>
+<p>El NovaMoney Smart Contract IDE es un entorno de desarrollo basado en navegador para escribir, compilar, desplegar e interactuar con contratos inteligentes en Solidity sobre la blockchain de NovaMoney.</p>
+<p>No requiere instalacion. Funciona directamente en tu navegador con MetaMask.</p>
+
+<div class="info-card success">
+<strong>URL:</strong> <a href="https://ide.testnet.novamoney.io">https://ide.testnet.novamoney.io</a>
+</div>
+
+<h2>Requisitos</h2>
+<ul>
+    <li><strong>Navegador:</strong> Chrome, Firefox, Brave o Edge (version moderna)</li>
+    <li><strong>Billetera:</strong> Extension MetaMask instalada</li>
+    <li><strong>Saldo NVM:</strong> Tokens NVM suficientes para pagar gas</li>
+</ul>
+
+<h3>Configuracion de Red NovaMoney (MetaMask)</h3>
+<table>
+    <tr><th>Campo</th><th>Valor</th></tr>
+    <tr><td>Nombre de Red</td><td>NovaMoney</td></tr>
+    <tr><td>URL RPC</td><td><code>https://rpc.testnet.novamoney.io</code></td></tr>
+    <tr><td>Chain ID</td><td><code>7575757</code></td></tr>
+    <tr><td>Simbolo</td><td><code>NVM</code></td></tr>
+    <tr><td>Explorador</td><td><code>https://explorer.testnet.novamoney.io</code></td></tr>
+</table>
+<blockquote>El IDE te pedira automaticamente agregar la red NovaMoney si no esta configurada.</blockquote>
+
+<h2>Interfaz</h2>
+<div class="diagram">+------------------------------------------+--------------------+
+|              CABECERA                     |  Conectar Billetera|
++------------------------------------------+--------------------+
+|  TOOLBAR: Compilador | EVM | Optimizar | Compilar | Desplegar|
+|  PLANTILLAS: ERC-20 | ERC-721 | Storage | MultiSig | Stable  |
++------------------------------------------+--------------------+
+|                              | Salida | Deploy | Interactuar | ABI |
+|       EDITOR DE CODIGO       |--------------------------------------|
+|       (Monaco Editor)        |           PANEL DERECHO             |
+|       Resaltado Solidity     |    (contenido segun contexto)      |
++------------------------------+--------------------------------------+</div>
+
+<h3>Panel Izquierdo — Editor de Codigo</h3>
+<ul>
+    <li>Resaltado de sintaxis Solidity completo</li>
+    <li>Autocompletado y coincidencia de parentesis</li>
+    <li>Numeros de linea e indicadores de error</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> para compilar rapido</li>
+</ul>
+
+<h3>Panel Derecho — 4 Pestanas</h3>
+<ol>
+    <li><strong>Salida</strong> — Logs de compilacion, errores y advertencias</li>
+    <li><strong>Deploy</strong> — Seleccion de contrato, argumentos del constructor, gas</li>
+    <li><strong>Interactuar</strong> — Funciones de lectura y escritura del contrato</li>
+    <li><strong>ABI</strong> — ABI y bytecode generados con botones para copiar</li>
+</ol>
+
+<h2>Guia Paso a Paso</h2>
+
+<h3>1. Conectar tu Billetera</h3>
+<ol>
+    <li>Click en <strong>Connect Wallet</strong> (arriba a la derecha)</li>
+    <li>MetaMask te pedira conectar</li>
+    <li>Si la red NovaMoney no esta agregada, acepta el prompt</li>
+    <li>Tu direccion aparecera en la cabecera</li>
+</ol>
+
+<h3>2. Escribir o Cargar un Contrato</h3>
+<p><strong>Opcion A — Escribir desde cero:</strong> Escribe tu codigo Solidity en el editor.</p>
+<p><strong>Opcion B — Usar una plantilla:</strong> Click en uno de los botones de plantilla:</p>
+<table>
+    <tr><th>Plantilla</th><th>Descripcion</th></tr>
+    <tr><td>ERC-20 Token</td><td>Token fungible estandar con nombre, simbolo y mint</td></tr>
+    <tr><td>ERC-721 NFT</td><td>Token no fungible con mint y tokenURI</td></tr>
+    <tr><td>Simple Storage</td><td>Contrato basico get/set para aprender</td></tr>
+    <tr><td>MultiSig Wallet</td><td>Billetera multi-firma con confirmaciones</td></tr>
+    <tr><td>Stablecoin</td><td>ERC-20 con mint, burn y roles de acunador</td></tr>
+</table>
+
+<h3>3. Configurar Compilador</h3>
+<table>
+    <tr><th>Ajuste</th><th>Opciones</th><th>Recomendado</th></tr>
+    <tr><td>Compilador</td><td>v0.8.39</td><td>v0.8.39</td></tr>
+    <tr><td>Version EVM</td><td>Shanghai, Paris, London</td><td><strong>Shanghai</strong> (el máximo que soporta NovaMoney; Cancun/Prague/Osaka fallan con "invalid opcode". En Remix/Hardhat pon evmVersion en shanghai)</td></tr>
+    <tr><td>Optimizar</td><td>Checkbox</td><td>Activado (reduce gas)</td></tr>
+</table>
+
+<h3>4. Compilar</h3>
+<ol>
+    <li>Click en <strong>Compile</strong> (o presiona <kbd>Ctrl</kbd>+<kbd>S</kbd>)</li>
+    <li>Espera la compilacion (~1-3 segundos)</li>
+    <li>Revisa la pestana <strong>Salida</strong></li>
+    <li>Si es exitoso, el boton <strong>Deploy</strong> se activa</li>
+</ol>
+
+<h3>5. Desplegar</h3>
+<ol>
+    <li>Ve a la pestana <strong>Deploy</strong></li>
+    <li>Selecciona el contrato (si hay multiples)</li>
+    <li>Llena los <strong>Argumentos del Constructor</strong> (si aplica)</li>
+    <li>Coloca <strong>Value</strong> en <code>0</code> (a menos que el constructor sea payable)</li>
+    <li>Ajusta <strong>Gas Settings</strong> si es necesario (por defecto: Gas Limit 3,000,000 / Gas Price 20 Gwei)</li>
+    <li>Click en <strong>Deploy Contract</strong></li>
+    <li>Confirma la transaccion en MetaMask</li>
+    <li>Espera confirmacion del bloque (~3 segundos)</li>
+    <li>La direccion del contrato aparecera en verde</li>
+</ol>
+<div class="info-card success">Despues del despliegue, el contrato se <strong>verifica automaticamente</strong> en el Explorador de NovaMoney. Cualquier persona puede ver el codigo fuente.</div>
+
+<h3>6. Interactuar con Funciones</h3>
+<p>Despues del despliegue, la pestana <strong>Interactuar</strong> se carga automaticamente con todas las funciones del contrato.</p>
+
+<h4>Tipos de Funciones</h4>
+<table>
+    <tr><th>Insignia</th><th>Descripcion</th><th>Accion</th></tr>
+    <tr><td><span class="badge badge-blue">READ</span></td><td>Funciones de vista (gratis, sin gas)</td><td>Click <strong>Query</strong></td></tr>
+    <tr><td><span class="badge badge-orange">WRITE</span></td><td>Funciones que cambian estado (requiere gas)</td><td>Click <strong>Transact</strong></td></tr>
+    <tr><td><span class="badge badge-green">PAYABLE</span></td><td>Acepta NVM con la llamada</td><td>Click <strong>Transact</strong> + establecer Value</td></tr>
+</table>
+
+<h3>7. Copiar ABI / Bytecode</h3>
+<p>Ve a la pestana <strong>ABI</strong> y usa los botones de copiar. Util para integrar con ethers.js, web3.js o construir frontends.</p>
+
+<h2>Referencia de Plantillas</h2>
+
+<h3>ERC-20 Token</h3>
+<pre><code>Constructor:
+  _name (string):           Nombre del token    → ej. "NovaSol"
+  _symbol (string):         Simbolo del token   → ej. "NSOL"
+  _initialSupply (uint256): Suministro inicial  → ej. 100000000
+
+Funciones Clave:
+  transfer(to, amount)              — Enviar tokens
+  approve(spender, amount)          — Permitir gasto
+  transferFrom(from, to, amount)    — Gastar tokens aprobados
+  balanceOf(account)                — Consultar saldo</code></pre>
+
+<h3>ERC-721 NFT</h3>
+<pre><code>Constructor:
+  _name (string):   Nombre de coleccion → ej. "NovaArt"
+  _symbol (string): Simbolo             → ej. "NART"
+
+Funciones Clave:
+  mint(to, tokenURI)                 — Crear nuevo NFT (solo owner)
+  transferFrom(from, to, tokenId)    — Transferir NFT
+  tokenURI(tokenId)                  — Obtener URL de metadatos</code></pre>
+
+<h3>Simple Storage</h3>
+<pre><code>Constructor:
+  _initialValue (uint256): Valor inicial → ej. 42
+
+Funciones Clave:
+  set(value)  — Almacenar un nuevo valor
+  get()       — Leer el valor almacenado</code></pre>
+
+<h3>MultiSig Wallet</h3>
+<pre><code>Constructor:
+  _owners (address[]): Direcciones de los owners → ej. 0xABC...,0xDEF...
+  _required (uint256): Confirmaciones necesarias  → ej. 2
+
+Funciones Clave:
+  submit(to, value, data)  — Proponer una transaccion
+  confirm(txId)            — Aprobar una transaccion
+  execute(txId)            — Ejecutar despues de suficientes confirmaciones</code></pre>
+
+<h3>Stablecoin</h3>
+<pre><code>Constructor:
+  _name (string):           Nombre del token    → ej. "NovaDollar"
+  _symbol (string):         Simbolo del token   → ej. "nUSD"
+  _initialSupply (uint256): Suministro inicial  → ej. 1000000
+
+Funciones Clave:
+  mint(to, amount)         — Crear nuevos tokens (solo acunador)
+  burn(amount)             — Destruir tus tokens
+  addMinter(address)       — Autorizar nuevo acunador (solo owner)</code></pre>
+
+<h2>Guia de Gas</h2>
+<table>
+    <tr><th>Operacion</th><th>Gas Estimado</th><th>Costo (20 Gwei)</th></tr>
+    <tr><td>Transferencia simple</td><td>~21,000</td><td>0.00042 NVM</td></tr>
+    <tr><td>Deploy ERC-20</td><td>~800,000</td><td>0.016 NVM</td></tr>
+    <tr><td>Deploy ERC-721</td><td>~1,200,000</td><td>0.024 NVM</td></tr>
+    <tr><td>Contrato complejo</td><td>~2,000,000+</td><td>0.04+ NVM</td></tr>
+    <tr><td>Transferencia token</td><td>~65,000</td><td>0.0013 NVM</td></tr>
+    <tr><td>Approve</td><td>~46,000</td><td>0.00092 NVM</td></tr>
+    <tr><td>Mint</td><td>~70,000</td><td>0.0014 NVM</td></tr>
+</table>
+<blockquote>Los precios de gas en NovaMoney son muy bajos. Un despliegue tipico cuesta menos de 0.05 NVM.</blockquote>
+
+<h2>Atajos de Teclado</h2>
+<table>
+    <tr><th>Atajo</th><th>Accion</th></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Compilar codigo actual</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Deshacer</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Rehacer</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Buscar</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>H</kbd></td><td>Buscar y reemplazar</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>/</kbd></td><td>Comentar/descomentar</td></tr>
+    <tr><td><kbd>Tab</kbd></td><td>Indentar</td></tr>
+    <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Desindentar</td></tr>
+</table>
+
+<h2>Solucion de Problemas</h2>
+
+<h3>El compilador dice "not ready yet"</h3>
+<p>El compilador Solidity (~8MB) se esta descargando en segundo plano. Espera 10-15 segundos. Veras "Compiler ready" en el panel de Salida.</p>
+
+<h3>MetaMask muestra "gas price too low to replace"</h3>
+<p>Una transaccion anterior esta atascada. Ve a MetaMask &rarr; <strong>Configuracion &rarr; Avanzado &rarr; Borrar datos de actividad</strong>, luego reintenta.</p>
+
+<h3>Deploy falla con "insufficient funds"</h3>
+<p>Tu billetera no tiene suficiente NVM para cubrir el gas. Necesitas al menos 0.1 NVM para la mayoria de despliegues.</p>
+
+<h3>Query retorna "(empty)"</h3>
+<ul>
+    <li>La direccion del contrato puede ser incorrecta</li>
+    <li>Asegurate de haber compilado el mismo codigo fuente antes de cargar en Interactuar</li>
+</ul>
+
+<h3>Transaccion de escritura revierte</h3>
+<ul>
+    <li>Verifica que estas llamando con la cuenta correcta (funciones solo del owner)</li>
+    <li>Verifica que los tipos de parametros coincidan (direcciones deben empezar con 0x)</li>
+    <li>Revisa si el contrato esta pausado</li>
+</ul>
+
+<h2>Enlaces Utiles</h2>
+<table>
+    <tr><th>Recurso</th><th>URL</th></tr>
+    <tr><td>IDE</td><td><a href="https://ide.testnet.novamoney.io">ide.testnet.novamoney.io</a></td></tr>
+    <tr><td>Explorador</td><td><a href="https://explorer.testnet.novamoney.io">explorer.testnet.novamoney.io</a></td></tr>
+    <tr><td>Dashboard</td><td><a href="https://explorer.testnet.novamoney.io/dashboard.html">explorer.testnet.novamoney.io/dashboard</a></td></tr>
+    <tr><td>Endpoint RPC</td><td><code>https://rpc.testnet.novamoney.io</code></td></tr>
+    <tr><td>Docs API</td><td><a href="https://testnet.novamoney.io/api-docs.html">testnet.novamoney.io/api-docs</a></td></tr>
+    <tr><td>GitHub</td><td><a href="https://github.com/SucrePro/redcripto">github.com/SucrePro/redcripto</a></td></tr>
+</table>
+
+<h2>Notas de Seguridad</h2>
+<ul>
+    <li><strong>Nunca compartas tus claves privadas.</strong> El IDE solo interactua con MetaMask; nunca tiene acceso a tus claves.</li>
+    <li><strong>Revisa cuidadosamente los argumentos del constructor</strong> antes de desplegar. Los contratos desplegados no se pueden modificar.</li>
+    <li><strong>Prueba con montos pequenos primero.</strong> Despliega y prueba con valores minimos antes de ir a produccion.</li>
+    <li><strong>Los contratos se auto-verifican.</strong> El IDE publica el codigo fuente en el explorador para que cualquiera pueda auditarlo.</li>
+    <li><strong>Las funciones de owner son poderosas.</strong> Funciones como mint, pause y blacklist solo deben ser accesibles por direcciones de confianza.</li>
+</ul>
+
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- PORTUGUES -->
+<!-- ═══════════════════════════════════════ -->
+
+<div class="lang-pt">
+
+<h2>Visao Geral</h2>
+<p>O NovaMoney Smart Contract IDE e um ambiente de desenvolvimento baseado em navegador para escrever, compilar, implantar e interagir com contratos inteligentes em Solidity na blockchain NovaMoney.</p>
+<p>Nao requer instalacao. Funciona diretamente no seu navegador com MetaMask.</p>
+
+<div class="info-card success">
+<strong>URL:</strong> <a href="https://ide.testnet.novamoney.io">https://ide.testnet.novamoney.io</a>
+</div>
+
+<h2>Requisitos</h2>
+<ul>
+    <li><strong>Navegador:</strong> Chrome, Firefox, Brave ou Edge (versao moderna)</li>
+    <li><strong>Carteira:</strong> Extensao MetaMask instalada</li>
+    <li><strong>Saldo NVM:</strong> Tokens NVM suficientes para pagar taxas de gas</li>
+</ul>
+
+<h3>Configuracao da Rede NovaMoney (MetaMask)</h3>
+<table>
+    <tr><th>Campo</th><th>Valor</th></tr>
+    <tr><td>Nome da Rede</td><td>NovaMoney</td></tr>
+    <tr><td>URL RPC</td><td><code>https://rpc.testnet.novamoney.io</code></td></tr>
+    <tr><td>Chain ID</td><td><code>7575757</code></td></tr>
+    <tr><td>Simbolo</td><td><code>NVM</code></td></tr>
+    <tr><td>Explorador</td><td><code>https://explorer.testnet.novamoney.io</code></td></tr>
+</table>
+<blockquote>O IDE solicitara automaticamente adicionar a rede NovaMoney se nao estiver configurada.</blockquote>
+
+<h2>Interface</h2>
+<div class="diagram">+------------------------------------------+--------------------+
+|              CABECALHO                    |  Conectar Carteira |
++------------------------------------------+--------------------+
+|  TOOLBAR: Compilador | EVM | Otimizar | Compilar | Implantar |
+|  MODELOS: ERC-20 | ERC-721 | Storage | MultiSig | Stablecoin|
++------------------------------------------+--------------------+
+|                              | Saida | Deploy | Interagir | ABI |
+|       EDITOR DE CODIGO       |-------------------------------------|
+|       (Monaco Editor)        |           PAINEL DIREITO           |
+|       Destaque Solidity      |    (conteudo conforme contexto)   |
++------------------------------+-------------------------------------+</div>
+
+<h3>Painel Esquerdo — Editor de Codigo</h3>
+<ul>
+    <li>Destaque de sintaxe Solidity completo</li>
+    <li>Auto-completar e correspondencia de colchetes</li>
+    <li>Numeros de linha e indicadores de erro</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> para compilar rapido</li>
+</ul>
+
+<h3>Painel Direito — 4 Abas</h3>
+<ol>
+    <li><strong>Saida</strong> — Logs de compilacao, erros e avisos</li>
+    <li><strong>Deploy</strong> — Selecao de contrato, argumentos do construtor, gas</li>
+    <li><strong>Interagir</strong> — Funcoes de leitura e escrita do contrato</li>
+    <li><strong>ABI</strong> — ABI e bytecode gerados com botoes de copiar</li>
+</ol>
+
+<h2>Guia Passo a Passo</h2>
+
+<h3>1. Conectar sua Carteira</h3>
+<ol>
+    <li>Clique em <strong>Connect Wallet</strong> (canto superior direito)</li>
+    <li>MetaMask solicitara conexao</li>
+    <li>Se a rede NovaMoney nao estiver adicionada, aceite o prompt</li>
+    <li>Seu endereco aparecera no cabecalho</li>
+</ol>
+
+<h3>2. Escrever ou Carregar um Contrato</h3>
+<p><strong>Opcao A — Escrever do zero:</strong> Digite seu codigo Solidity no editor.</p>
+<p><strong>Opcao B — Usar um modelo:</strong> Clique em um dos botoes de modelo:</p>
+<table>
+    <tr><th>Modelo</th><th>Descricao</th></tr>
+    <tr><td>ERC-20 Token</td><td>Token fungivel padrao com nome, simbolo e mint</td></tr>
+    <tr><td>ERC-721 NFT</td><td>Token nao fungivel com mint e tokenURI</td></tr>
+    <tr><td>Simple Storage</td><td>Contrato basico get/set para aprender</td></tr>
+    <tr><td>MultiSig Wallet</td><td>Carteira multi-assinatura com confirmacoes</td></tr>
+    <tr><td>Stablecoin</td><td>ERC-20 com mint, burn e funcoes de cunhador</td></tr>
+</table>
+
+<h3>3. Configurar Compilador</h3>
+<table>
+    <tr><th>Configuracao</th><th>Opcoes</th><th>Recomendado</th></tr>
+    <tr><td>Compilador</td><td>v0.8.39</td><td>v0.8.39</td></tr>
+    <tr><td>Versao EVM</td><td>Shanghai, Paris, London</td><td><strong>Shanghai</strong> (o maximo suportado pela NovaMoney; Cancun/Prague/Osaka falham com "invalid opcode". No Remix/Hardhat defina evmVersion como shanghai)</td></tr>
+    <tr><td>Otimizar</td><td>Checkbox</td><td>Ativado (reduz gas)</td></tr>
+</table>
+
+<h3>4. Compilar</h3>
+<ol>
+    <li>Clique em <strong>Compile</strong> (ou pressione <kbd>Ctrl</kbd>+<kbd>S</kbd>)</li>
+    <li>Aguarde a compilacao (~1-3 segundos)</li>
+    <li>Verifique a aba <strong>Saida</strong></li>
+    <li>Se bem-sucedido, o botao <strong>Deploy</strong> fica ativo</li>
+</ol>
+
+<h3>5. Implantar</h3>
+<ol>
+    <li>Va para a aba <strong>Deploy</strong></li>
+    <li>Selecione o contrato (se houver multiplos)</li>
+    <li>Preencha os <strong>Argumentos do Construtor</strong> (se aplicavel)</li>
+    <li>Defina <strong>Value</strong> como <code>0</code> (a menos que o construtor seja payable)</li>
+    <li>Ajuste <strong>Gas Settings</strong> se necessario (padrao: Gas Limit 3.000.000 / Gas Price 20 Gwei)</li>
+    <li>Clique em <strong>Deploy Contract</strong></li>
+    <li>Confirme a transacao no MetaMask</li>
+    <li>Aguarde confirmacao do bloco (~3 segundos)</li>
+    <li>O endereco do contrato aparecera em verde</li>
+</ol>
+<div class="info-card success">Apos a implantacao, o contrato e <strong>verificado automaticamente</strong> no Explorador NovaMoney. Qualquer pessoa pode ver o codigo fonte.</div>
+
+<h3>6. Interagir com Funcoes</h3>
+<p>Apos a implantacao, a aba <strong>Interagir</strong> carrega automaticamente com todas as funcoes do contrato.</p>
+
+<h4>Tipos de Funcoes</h4>
+<table>
+    <tr><th>Insignia</th><th>Descricao</th><th>Acao</th></tr>
+    <tr><td><span class="badge badge-blue">READ</span></td><td>Funcoes de visualizacao (gratis, sem gas)</td><td>Clique <strong>Query</strong></td></tr>
+    <tr><td><span class="badge badge-orange">WRITE</span></td><td>Funcoes que alteram estado (requer gas)</td><td>Clique <strong>Transact</strong></td></tr>
+    <tr><td><span class="badge badge-green">PAYABLE</span></td><td>Aceita NVM com a chamada</td><td>Clique <strong>Transact</strong> + definir Value</td></tr>
+</table>
+
+<h3>7. Copiar ABI / Bytecode</h3>
+<p>Va para a aba <strong>ABI</strong> e use os botoes de copiar. Util para integrar com ethers.js, web3.js ou construir frontends.</p>
+
+<h2>Referencia de Modelos</h2>
+
+<h3>ERC-20 Token</h3>
+<pre><code>Construtor:
+  _name (string):           Nome do token       → ex. "NovaSol"
+  _symbol (string):         Simbolo do token    → ex. "NSOL"
+  _initialSupply (uint256): Fornecimento inicial→ ex. 100000000
+
+Funcoes Principais:
+  transfer(to, amount)              — Enviar tokens
+  approve(spender, amount)          — Permitir gasto
+  transferFrom(from, to, amount)    — Gastar tokens aprovados
+  balanceOf(account)                — Verificar saldo</code></pre>
+
+<h3>ERC-721 NFT</h3>
+<pre><code>Construtor:
+  _name (string):   Nome da colecao  → ex. "NovaArt"
+  _symbol (string): Simbolo           → ex. "NART"
+
+Funcoes Principais:
+  mint(to, tokenURI)                 — Criar novo NFT (somente owner)
+  transferFrom(from, to, tokenId)    — Transferir NFT
+  tokenURI(tokenId)                  — Obter URL dos metadados</code></pre>
+
+<h3>Simple Storage</h3>
+<pre><code>Construtor:
+  _initialValue (uint256): Valor inicial → ex. 42
+
+Funcoes Principais:
+  set(value)  — Armazenar um novo valor
+  get()       — Ler o valor armazenado</code></pre>
+
+<h3>MultiSig Wallet</h3>
+<pre><code>Construtor:
+  _owners (address[]): Enderecos dos owners    → ex. 0xABC...,0xDEF...
+  _required (uint256): Confirmacoes necessarias → ex. 2
+
+Funcoes Principais:
+  submit(to, value, data)  — Propor uma transacao
+  confirm(txId)            — Aprovar uma transacao
+  execute(txId)            — Executar apos confirmacoes suficientes</code></pre>
+
+<h3>Stablecoin</h3>
+<pre><code>Construtor:
+  _name (string):           Nome do token       → ex. "NovaDollar"
+  _symbol (string):         Simbolo do token    → ex. "nUSD"
+  _initialSupply (uint256): Fornecimento inicial→ ex. 1000000
+
+Funcoes Principais:
+  mint(to, amount)         — Criar novos tokens (somente cunhador)
+  burn(amount)             — Destruir seus tokens
+  addMinter(address)       — Autorizar novo cunhador (somente owner)</code></pre>
+
+<h2>Guia de Gas</h2>
+<table>
+    <tr><th>Operacao</th><th>Gas Estimado</th><th>Custo (20 Gwei)</th></tr>
+    <tr><td>Transferencia simples</td><td>~21.000</td><td>0,00042 NVM</td></tr>
+    <tr><td>Deploy ERC-20</td><td>~800.000</td><td>0,016 NVM</td></tr>
+    <tr><td>Deploy ERC-721</td><td>~1.200.000</td><td>0,024 NVM</td></tr>
+    <tr><td>Contrato complexo</td><td>~2.000.000+</td><td>0,04+ NVM</td></tr>
+    <tr><td>Transferencia token</td><td>~65.000</td><td>0,0013 NVM</td></tr>
+    <tr><td>Approve</td><td>~46.000</td><td>0,00092 NVM</td></tr>
+    <tr><td>Mint</td><td>~70.000</td><td>0,0014 NVM</td></tr>
+</table>
+<blockquote>Os precos de gas no NovaMoney sao muito baixos. Uma implantacao tipica custa menos de 0,05 NVM.</blockquote>
+
+<h2>Atalhos de Teclado</h2>
+<table>
+    <tr><th>Atalho</th><th>Acao</th></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Compilar codigo atual</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Desfazer</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Refazer</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Buscar</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>H</kbd></td><td>Buscar e substituir</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>/</kbd></td><td>Comentar/descomentar</td></tr>
+    <tr><td><kbd>Tab</kbd></td><td>Indentar</td></tr>
+    <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Desindentar</td></tr>
+</table>
+
+<h2>Solucao de Problemas</h2>
+
+<h3>Compilador diz "not ready yet"</h3>
+<p>O compilador Solidity (~8MB) esta sendo baixado em segundo plano. Aguarde 10-15 segundos. Voce vera "Compiler ready" no painel de Saida.</p>
+
+<h3>MetaMask mostra "gas price too low to replace"</h3>
+<p>Uma transacao anterior esta presa. Va ao MetaMask &rarr; <strong>Configuracoes &rarr; Avancado &rarr; Limpar dados de atividade</strong>, depois tente novamente.</p>
+
+<h3>Deploy falha com "insufficient funds"</h3>
+<p>Sua carteira nao tem NVM suficiente para cobrir o gas. Voce precisa de pelo menos 0,1 NVM para a maioria das implantacoes.</p>
+
+<h3>Query retorna "(empty)"</h3>
+<ul>
+    <li>O endereco do contrato pode estar errado</li>
+    <li>Certifique-se de ter compilado o mesmo codigo fonte antes de carregar em Interagir</li>
+</ul>
+
+<h3>Transacao de escrita reverte</h3>
+<ul>
+    <li>Verifique se esta chamando com a conta correta (funcoes somente do owner)</li>
+    <li>Verifique se os tipos de parametros correspondem (enderecos devem comecar com 0x)</li>
+    <li>Verifique se o contrato esta pausado</li>
+</ul>
+
+<h2>Links Uteis</h2>
+<table>
+    <tr><th>Recurso</th><th>URL</th></tr>
+    <tr><td>IDE</td><td><a href="https://ide.testnet.novamoney.io">ide.testnet.novamoney.io</a></td></tr>
+    <tr><td>Explorador</td><td><a href="https://explorer.testnet.novamoney.io">explorer.testnet.novamoney.io</a></td></tr>
+    <tr><td>Dashboard</td><td><a href="https://explorer.testnet.novamoney.io/dashboard.html">explorer.testnet.novamoney.io/dashboard</a></td></tr>
+    <tr><td>Endpoint RPC</td><td><code>https://rpc.testnet.novamoney.io</code></td></tr>
+    <tr><td>Docs API</td><td><a href="https://testnet.novamoney.io/api-docs.html">testnet.novamoney.io/api-docs</a></td></tr>
+    <tr><td>GitHub</td><td><a href="https://github.com/SucrePro/redcripto">github.com/SucrePro/redcripto</a></td></tr>
+</table>
+
+<h2>Notas de Seguranca</h2>
+<ul>
+    <li><strong>Nunca compartilhe suas chaves privadas.</strong> O IDE so interage com MetaMask; nunca tem acesso as suas chaves.</li>
+    <li><strong>Revise cuidadosamente os argumentos do construtor</strong> antes de implantar. Contratos implantados nao podem ser modificados.</li>
+    <li><strong>Teste com valores pequenos primeiro.</strong> Implante e teste com valores minimos antes de ir para producao.</li>
+    <li><strong>Contratos sao auto-verificados.</strong> O IDE publica o codigo fonte no explorador para que qualquer pessoa possa audita-lo.</li>
+    <li><strong>Funcoes de owner sao poderosas.</strong> Funcoes como mint, pause e blacklist devem ser acessiveis apenas por enderecos confiaveis.</li>
+</ul>
+
+</div>
+
+</div>
+
+<!-- Back to top -->
+<button class="back-top" id="backTop" data-call="scrollTo" data-args="[{&quot;top&quot;:0,&quot;behavior&quot;:&quot;smooth&quot;}]">&#8593;</button>
+
+<script src="/js/ide-guide.js"></script>
+
+<script src="/testnet-banner.js" defer></script>
+<script src="/js/actions.js"></script>
+</body>
+</html>

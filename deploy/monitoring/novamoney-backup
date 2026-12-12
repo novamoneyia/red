@@ -1,0 +1,134 @@
+#!/bin/bash
+# NovaMoney daily backup — Cosmos/CometBFT (evmosd) layout.
+# Hardened 2026-10-02:
+#   - Protects disk from 100% saturation (incident Sep 27): on a 73G disk with 30G
+#     live data, duplicating raw leveldb/rocksdb onto the same disk causes WAL
+#     freeze. Chain state is recoverable via CometBFT state-sync/fast-sync.
+#   - CRITICAL keys (priv_validator_key.json, node_key.json), genesis, mnemonics,
+#     and systemd units are backed up and shipped off-site encrypted to Cloudflare R2
+#     (was GCP/val3 until 2026-08-02; switched 2026-11-08).
+
+set -u
+set -o pipefail
+# Keys/mnemonics must never exist with group/other read, not even for the
+# seconds between copy and chmod (CN audit 2026-11).
+umask 077
+
+BACKUP_ROOT=/var/backups/novamoney
+DATE=$(date '+%Y%m%d-%H%M%S')
+KEEP=7   # We can safely keep 7+ daily backups now since keys/configs are ~1MB
+ALERT=/usr/local/bin/novamoney-alert
+LOG=/var/log/novamoney-backup.log
+
+VAL1_HOME=/root/.novamoney-cosmos
+VAL2_HOME=/root/.novamoney-cosmos-val2
+
+# val3 (GCP) has been down since 2026-07-18 and its access was revoked: empty = skip.
+VAL3_HOST=
+VAL3_USER=root
+VAL3_KEY=/root/.ssh/id_ed25519_val3_backup
+VAL3_HOME=/root/.novamoney-cosmos-val3
+VAL3_SSH="ssh -i $VAL3_KEY -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes"
+
+# Public key only on the VPS; the private key is kept offline by Daniel (USB + password manager).
+GPG_RECIPIENT=6F95CF4EFF5B6FE48A6321300475C78C0AE509FA   # NovaMoney Backup 2026-11b
+OFFSITE_REMOTE=r2:novamoney-keybackups                    # rclone remote in /root/.config/rclone/rclone.conf
+OFFSITE_KEEP_DAYS=30
+# The R2 token is IP-filtered to the VPS IPv4 address, but the VPS prefers IPv6 egress: force IPv4.
+export RCLONE_BIND=0.0.0.0
+
+mkdir -p "$BACKUP_ROOT"
+chmod 700 "$BACKUP_ROOT"
+WARN=()   # non-critical components that failed this run
+log() { echo "[$(date '+%Y-%m-%d %H:%M:%S %Z')] backup: $*" | tee -a "$LOG"; }
+
+START=$(date +%s)
+
+# Resolve block height at start
+V1_HEX=$(curl -sS -m 3 http://127.0.0.1:8545 -X POST -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","method":"eth_blockNumber","id":1}' 2>/dev/null | jq -r '.result // "0x0"')
+# Validate before arithmetic: $((x)) evaluates x as an expression, so a
+# crafted RPC reply like "a[$(cmd)]" would execute cmd as root.
+[[ $V1_HEX =~ ^0x[0-9a-fA-F]{1,16}$ ]] || exit 1
+V1_DEC=$((V1_HEX))
+if [ "$V1_DEC" -lt 10 ]; then
+    log "abort: val1 at block $V1_DEC (likely recovery in progress)"
+    $ALERT "WARN Backup skipped: val1 too low ($V1_DEC). Recovery in progress?"
+    exit 1
+fi
+
+DEST="$BACKUP_ROOT/$DATE-block$V1_DEC"
+mkdir -p "$DEST/keys"
+log "start (block $V1_DEC) -> $DEST"
+
+# -- 1. CRITICAL: keys + genesis + mnemonics (local) --
+CRIT_OK=true
+for f in priv_validator_key.json node_key.json; do
+    cp "$VAL1_HOME/config/$f" "$DEST/keys/val1-$f" 2>>"$LOG" || { CRIT_OK=false; log "MISSING val1 $f"; }
+    cp "$VAL2_HOME/config/$f" "$DEST/keys/val2-$f" 2>>"$LOG" || { CRIT_OK=false; log "MISSING val2 $f"; }
+done
+cp "$VAL1_HOME/config/genesis.json" "$DEST/genesis.json" 2>>"$LOG" || { CRIT_OK=false; log "MISSING genesis.json"; }
+cp "$VAL1_HOME/WALLETS-MNEMONICS-TESTNET.txt" "$DEST/keys/WALLETS-MNEMONICS-TESTNET.txt" 2>>"$LOG" || log "no mnemonics file (ok if intentionally removed)"
+cp /etc/systemd/system/novamoney-cosmos.service "$DEST/novamoney-cosmos.service" 2>/dev/null || true
+cp /etc/systemd/system/novamoney-cosmos-val2.service "$DEST/novamoney-cosmos-val2.service" 2>/dev/null || true
+
+# val3 keys + unit via ssh
+if [ -z "$VAL3_HOST" ]; then
+    log "val3 disabled (VAL3_HOST empty) -- skipping val3 keys"
+elif $VAL3_SSH "$VAL3_USER@$VAL3_HOST" "cat $VAL3_HOME/config/priv_validator_key.json" > "$DEST/keys/val3-priv_validator_key.json" 2>>"$LOG" && [ -s "$DEST/keys/val3-priv_validator_key.json" ]; then
+    $VAL3_SSH "$VAL3_USER@$VAL3_HOST" "cat $VAL3_HOME/config/node_key.json" > "$DEST/keys/val3-node_key.json" 2>>"$LOG" || true
+    $VAL3_SSH "$VAL3_USER@$VAL3_HOST" "cat /etc/systemd/system/novamoney-cosmos-val3.service" > "$DEST/novamoney-cosmos-val3.service" 2>>"$LOG" || true
+    log "val3 keys backed up OK"
+else
+    rm -f "$DEST/keys/val3-priv_validator_key.json"
+    log "val3 keys backup failed (tunnel down?) -- val3 identity NOT backed up this run"
+    WARN+=("val3 keys")
+fi
+
+# -- 1b. Lock down key perms + ship an ENCRYPTED copy off-site to R2 (CN-006) --
+chmod 700 "$DEST/keys" 2>/dev/null
+chmod 600 "$DEST"/keys/* 2>/dev/null
+if gpg --list-keys "$GPG_RECIPIENT" >/dev/null 2>&1; then
+    BUNDLE="$DEST/keys-bundle.tar.gz.gpg"
+    if tar -C "$DEST" -czf - keys genesis.json 2>/dev/null \
+        | gpg --batch --yes --trust-model always --encrypt -r "$GPG_RECIPIENT" -o "$BUNDLE" 2>>"$LOG"; then
+        chmod 600 "$BUNDLE"
+        if rclone copyto "$BUNDLE" "$OFFSITE_REMOTE/$(basename "$DEST").keys.tar.gz.gpg" 2>>"$LOG"; then
+            log "encrypted key bundle shipped off-site to R2 OK"
+            # Prune only after a successful upload, so failures never erase the last good copies.
+            rclone delete --min-age "${OFFSITE_KEEP_DAYS}d" "$OFFSITE_REMOTE" 2>>"$LOG" || true
+        else
+            log "WARN off-site key shipment to R2 failed"
+            WARN+=("off-site copy")
+        fi
+    else
+        log "WARN gpg encryption of key bundle failed"
+        rm -f "$BUNDLE"
+        WARN+=("gpg bundle")
+    fi
+else
+    log "WARN gpg recipient $GPG_RECIPIENT not found — off-site encryption SKIPPED"
+    WARN+=("gpg recipient missing")
+fi
+
+SIZE=$(du -sh "$DEST" 2>/dev/null | cut -f1)
+ELAPSED=$(( $(date +%s) - START ))
+log "done ($SIZE in ${ELAPSED}s)"
+
+# -- Retention: Keep newest KEEP backups -- only after a complete critical backup,
+# so a run of failures can never rotate away the last good copies.
+mapfile -t ALL < <(find "$BACKUP_ROOT" -maxdepth 1 -type d -name '20*' | sort)
+COUNT=${#ALL[@]}
+if $CRIT_OK && [ "$COUNT" -gt "$KEEP" ]; then
+    DELETE_N=$(( COUNT - KEEP ))
+    for d in "${ALL[@]:0:$DELETE_N}"; do
+        rm -rf "$d" 2>>"$LOG" && log "retention: removed old $(basename "$d")"
+    done
+fi
+
+if $CRIT_OK && [ ${#WARN[@]} -eq 0 ]; then
+    $ALERT "Backup OK: block $V1_DEC, $SIZE, ${ELAPSED}s (critical keys+genesis backed up)"
+elif $CRIT_OK; then
+    $ALERT "WARN Backup PARTIAL: local keys OK but failed: ${WARN[*]} -- check $LOG"
+else
+    $ALERT "WARN Backup ran but a CRITICAL key/genesis was MISSING -- check $LOG"
+fi

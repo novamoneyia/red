@@ -1,0 +1,23 @@
+[Unit]
+Description=NovaMoney Testnet Faucet
+After=network-online.target novamoney.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=novamoney
+Group=novamoney
+EnvironmentFile=/etc/novamoney/faucet.env
+ExecStart=/usr/bin/python3 /usr/local/bin/novamoney-faucet
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/novamoney-faucet
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

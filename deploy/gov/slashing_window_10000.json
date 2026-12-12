@@ -1,0 +1,20 @@
+{
+ "messages": [
+  {
+   "@type": "/cosmos.slashing.v1beta1.MsgUpdateParams",
+   "authority": "evmos10d07y265gmmuvt4z0w9aw880jnsr700jcrztvm",
+   "params": {
+    "signed_blocks_window": "10000",
+    "min_signed_per_window": "0.500000000000000000",
+    "downtime_jail_duration": "600s",
+    "slash_fraction_double_sign": "0.050000000000000000",
+    "slash_fraction_downtime": "0.010000000000000000"
+   }
+  }
+ ],
+ "metadata": "",
+ "deposit": "50000000anvm",
+ "expedited": true,
+ "title": "Slashing: signed_blocks_window 100 -> 10,000",
+ "summary": "With a 100-block window and 50% min signed, a validator is jailed and slashed 1% after missing ~50 blocks (~2.8 min at 3.4 s blocks): a routine restart or host reboot can trigger it. 10,000 blocks gives ~4.7 h of tolerance (~9.3 h window), the usual order of magnitude for Cosmos chains, before onboarding external validators. All other slashing params unchanged."
+}

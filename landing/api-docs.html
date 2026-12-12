@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaMoney API Documentation</title>
+<link rel="icon" type="image/png" href="images/favicon-32.png">
+<style>
+:root {
+    --bg: #05070D;
+    --bg2: #0B1426;
+    --bg3: #142B4A;
+    --card: #142B4A;
+    --border: #1c3252;
+    --text: #F5F7FA;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --accent: #F5B82E;
+    --accent2: #FFD966;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --cyan: #06b6d4;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+a { color: var(--accent2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Language Toggle */
+.lang-dropdown {
+    position: fixed;
+    top: 12px;
+    right: 20px;
+    z-index: 200;
+}
+.lang-dropdown-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.lang-dropdown-btn:hover { border-color: var(--accent); color: var(--text); }
+.lang-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 140px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.lang-dropdown.open .lang-dropdown-menu { display: block; }
+.lang-dropdown-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: var(--text2);
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.lang-dropdown-menu button:hover { background: var(--bg3); color: var(--text); }
+.lang-dropdown-menu button.active { color: var(--accent); background: rgba(245,184,46,0.1); }
+
+/* Header */
+.wp-header {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 20px;
+    text-align: center;
+}
+.wp-header h1 {
+    font-size: 2.8rem;
+    background: linear-gradient(135deg, #F5B82E, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+}
+.wp-header .subtitle {
+    font-size: 1.2rem;
+    color: var(--text2);
+    margin-bottom: 16px;
+}
+.wp-header .version {
+    color: var(--text3);
+    font-size: 0.9rem;
+}
+.wp-header .badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+.badge {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: var(--text2);
+}
+.badge-rpc { border-color: var(--accent); color: var(--accent2); }
+.badge-rest { border-color: var(--cyan); color: var(--cyan); }
+
+/* Navigation */
+.wp-nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+.wp-nav-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+.wp-nav a {
+    color: var(--text3);
+    font-size: 0.82rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+.wp-nav a:hover { color: var(--text); background: var(--bg3); text-decoration: none; }
+
+/* Content */
+.wp-content {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+}
+.section {
+    margin-bottom: 56px;
+}
+.section h2 {
+    font-size: 1.8rem;
+    color: var(--accent2);
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+.section h3 {
+    font-size: 1.2rem;
+    color: var(--text);
+    margin: 28px 0 12px;
+}
+.section h4 {
+    font-size: 1.05rem;
+    color: var(--cyan);
+    margin: 24px 0 10px;
+    font-weight: 600;
+}
+.section p {
+    color: var(--text2);
+    margin-bottom: 16px;
+}
+.section ul, .section ol {
+    color: var(--text2);
+    margin: 0 0 16px 24px;
+}
+.section li { margin-bottom: 6px; }
+
+/* Cards */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.9rem;
+}
+th {
+    background: var(--bg3);
+    color: var(--accent2);
+    text-align: left;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    font-weight: 600;
+}
+td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    color: var(--text2);
+}
+tr:hover td { background: rgba(245,184,46,0.05); }
+td code {
+    background: var(--bg3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.82rem;
+    color: var(--cyan);
+}
+
+/* Code blocks */
+.code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.85rem;
+    color: #c9d1d9;
+    overflow-x: auto;
+    line-height: 1.5;
+    white-space: pre;
+    position: relative;
+}
+.code-label {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: var(--bg3);
+    color: var(--text3);
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 0 8px 0 8px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.code-block .kw { color: #ff7b72; }
+.code-block .str { color: #a5d6ff; }
+.code-block .num { color: #79c0ff; }
+.code-block .cmt { color: #8b949e; }
+.code-block .fn { color: #d2a8ff; }
+.code-block .key { color: #7ee787; }
+.code-block .url { color: #a5d6ff; }
+
+/* Endpoint card */
+.endpoint {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+.endpoint-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.method-badge {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    letter-spacing: 0.5px;
+}
+.method-get { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+.method-post { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+.endpoint-path {
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.95rem;
+    color: var(--text);
+}
+.endpoint-desc {
+    color: var(--text2);
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+}
+
+/* Architecture diagram */
+.arch-diagram {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+}
+.arch-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: center;
+}
+.arch-clients, .arch-node {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.arch-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: center;
+}
+.arch-box .name {
+    font-weight: 600;
+    color: var(--accent2);
+    font-size: 0.9rem;
+}
+.arch-box .desc {
+    font-size: 0.75rem;
+    color: var(--text3);
+    margin-top: 2px;
+}
+.arch-port {
+    background: linear-gradient(135deg, rgba(245,184,46,0.2), rgba(6,182,212,0.2));
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+.arch-port .port-label {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 8px;
+    text-align: center;
+}
+.arch-port .port-label.purple { color: var(--accent2); }
+.arch-port .port-label.cyan { color: var(--cyan); }
+.arch-port .port-apis {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.arch-port .port-api {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    color: var(--text2);
+    text-align: center;
+}
+.arch-arrows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    color: var(--text3);
+    font-size: 1.2rem;
+}
+.arch-node-title {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* Stats row */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+.stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+.stat-card .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.stat-card .label {
+    font-size: 0.8rem;
+    color: var(--text3);
+    margin-top: 4px;
+}
+
+/* Tabs */
+.tab-group {
+    display: flex;
+    gap: 0;
+    margin-top: 16px;
+    border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    transition: all 0.2s;
+}
+.tab-btn:hover { color: var(--text2); }
+.tab-btn.active { color: var(--accent2); border-bottom-color: var(--accent); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* MetaMask steps */
+.steps {
+    counter-reset: step;
+    list-style: none;
+    margin: 16px 0 16px 0;
+    padding: 0;
+}
+.steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 40px;
+    margin-bottom: 12px;
+    color: var(--text2);
+}
+.steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.steps li strong { color: var(--text); }
+
+/* Footer */
+.wp-footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 0.85rem;
+}
+.wp-footer a { color: var(--accent2); }
+
+/* Back to top */
+.back-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s;
+    text-decoration: none;
+    z-index: 999;
+}
+.back-top.show { opacity: 1; }
+
+/* Hamburger menu */
+.hamburger {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 1000;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 1.4rem;
+    line-height: 1;
+}
+.mobile-menu {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(7,11,20,0.97);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    overflow-y: auto;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a { color: var(--text); font-size: 1.1rem; padding: 10px 24px; text-decoration: none; }
+.mobile-menu .close-btn { position: absolute; top: 12px; right: 16px; font-size: 1.8rem; color: var(--text); cursor: pointer; background: none; border: none; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hamburger { display: block; }
+    .lang-dropdown { display: none !important; }
+    .wp-nav { display: none; }
+    .wp-header h1 { font-size: 1.8rem; }
+    .wp-header .subtitle { font-size: 0.9rem; }
+    .wp-header { padding: 40px 16px; }
+    .wp-header .badges { gap: 6px; }
+    .badge { font-size: 0.75rem; padding: 4px 10px; }
+    .wp-content { padding: 24px 16px 60px; }
+    .section h2 { font-size: 1.3rem; }
+    .section h3 { font-size: 1rem; }
+    .section h4 { font-size: 0.95rem; }
+    .section p { font-size: 0.9rem; }
+    .stats-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-card .value { font-size: 1.1rem; }
+    .stat-card .label { font-size: 0.7rem; }
+    .code-block { font-size: 0.75rem; padding: 12px; }
+    table { font-size: 0.8rem; display: block; overflow-x: auto; }
+    th, td { padding: 8px 10px; white-space: nowrap; }
+    .endpoint { padding: 16px; }
+    .endpoint-header { gap: 6px; }
+    .endpoint-path { font-size: 0.82rem; }
+    .card { padding: 16px; }
+    .arch-grid { grid-template-columns: 1fr; }
+    .arch-arrows { flex-direction: row; }
+    .wp-footer { padding: 24px 16px; }
+    .tab-btn { padding: 6px 10px; font-size: 0.75rem; }
+}
+@media (max-width: 480px) {
+    .wp-header h1 { font-size: 1.5rem; }
+    .stats-row { grid-template-columns: 1fr; }
+}
+</style>
+  <link rel="stylesheet" href="assets/nova-theme.css">
+</head>
+<body>
+<canvas id="bg-chain" aria-hidden="true"></canvas>
+
+<div class="hamburger" data-class="add:open" data-target=".mobile-menu">&#9776;</div>
+<div class="mobile-menu">
+    <button class="close-btn" data-class="remove:open" data-parent>&times;</button>
+    <a href="index.html" data-class="remove:open" data-closest=".mobile-menu">Home</a>
+    <a href="about.html" data-class="remove:open" data-closest=".mobile-menu">About</a>
+    <a href="whitepaper.html" data-class="remove:open" data-closest=".mobile-menu">Whitepaper</a>
+    <a href="#architecture" data-class="remove:open" data-closest=".mobile-menu">Architecture</a>
+    <a href="#json-rpc" data-class="remove:open" data-closest=".mobile-menu">JSON-RPC</a>
+    <a href="#rest-api" data-class="remove:open" data-closest=".mobile-menu">Cosmos REST</a>
+    <a href="#integration" data-class="remove:open" data-closest=".mobile-menu">Integration</a>
+</div>
+
+<!-- Language Dropdown -->
+<div class="lang-dropdown" id="langDropdown">
+    <button class="lang-dropdown-btn" data-class="toggle:open" data-parent>
+        <span id="langCurrent">EN</span> &#9662;
+    </button>
+    <div class="lang-dropdown-menu">
+        <button id="btn-en" class="active" data-call="setLang" data-args="[&quot;en&quot;]">English</button>
+        <button id="btn-es" data-call="setLang" data-args="[&quot;es&quot;]">Espa&ntilde;ol</button>
+        <button id="btn-pt" data-call="setLang" data-args="[&quot;pt&quot;]">Portugu&ecirc;s</button>
+    </div>
+</div>
+
+<!-- Header -->
+<div class="wp-header">
+    <h1 data-i18n="header_title">NovaMoney API Documentation</h1>
+    <div class="subtitle" data-i18n="header_subtitle">Reference for the public APIs &mdash; EVM JSON-RPC and Cosmos REST &mdash; build dApps, wallets, dashboards, and integrations</div>
+    <div class="version">Cosmos SDK + EVM (evmosd v20) &bull; Chain ID 7575757 &bull; Proof of Stake</div>
+    <div class="badges">
+        <span class="badge badge-rpc">JSON-RPC :8545</span>
+        <span class="badge badge-rest">Cosmos REST :1317</span>
+    </div>
+</div>
+
+<!-- Navigation -->
+<nav class="wp-nav">
+    <div class="wp-nav-inner">
+        <a href="#architecture" data-i18n="nav_arch">Architecture</a>
+        <a href="#json-rpc">JSON-RPC</a>
+        <a href="#rest-api">Cosmos REST</a>
+        <a href="#integration" data-i18n="nav_integration">Integration</a>
+        <a href="#metamask">MetaMask</a>
+        <a href="#summary" data-i18n="nav_summary">Summary</a>
+    </div>
+</nav>
+
+<!-- Content -->
+<div class="wp-content">
+
+<!-- ====== ARCHITECTURE ====== -->
+<div class="section" id="architecture">
+    <h2 data-i18n="arch_title">API Architecture</h2>
+    <p data-i18n="arch_desc">NovaMoney runs on Cosmos SDK + CometBFT with the go-ethereum EVM (evmosd). It exposes two public APIs: the EVM JSON-RPC, fully compatible with MetaMask, ethers.js and all standard Ethereum tooling, and the Cosmos REST API (LCD) for chain-level data &mdash; staking, rewards, supply, inflation and governance.</p>
+
+    <div class="stats-row">
+        <div class="stat-card"><div class="value">2</div><div class="label" data-i18n="stat_apis">APIs</div></div>
+        <div class="stat-card"><div class="value">2</div><div class="label" data-i18n="stat_ports">Ports</div></div>
+        <div class="stat-card"><div class="value">22+</div><div class="label" data-i18n="stat_rpc">RPC Methods</div></div>
+        <div class="stat-card"><div class="value">19</div><div class="label" data-i18n="stat_rest">REST Endpoints</div></div>
+    </div>
+
+    <div class="arch-diagram">
+        <div class="arch-node-title">NovaMoney Node (evmosd)</div>
+        <div class="arch-grid">
+            <!-- Clients -->
+            <div class="arch-clients">
+                <div class="arch-box"><div class="name">MetaMask</div><div class="desc">Wallet</div></div>
+                <div class="arch-box"><div class="name">ethers.js / web3.js</div><div class="desc">Libraries</div></div>
+                <div class="arch-box"><div class="name">Backends / Bots</div><div class="desc">Server-side</div></div>
+                <div class="arch-box"><div class="name">Explorers</div><div class="desc">Chain data</div></div>
+            </div>
+            <!-- Arrows -->
+            <div class="arch-arrows">
+                <span>&#8594;</span>
+                <span>&#8594;</span>
+                <span>&#8594;</span>
+                <span>&#8594;</span>
+            </div>
+            <!-- Node ports -->
+            <div class="arch-node">
+                <div class="arch-port" style="border-color:var(--accent);">
+                    <div class="port-label purple">Port 8545 &mdash; rpc.testnet.novamoney.io</div>
+                    <div class="port-apis">
+                        <div class="port-api">EVM JSON-RPC (eth_*, net_*, web3_*)</div>
+                    </div>
+                </div>
+                <div class="arch-port" style="border-color:var(--cyan);">
+                    <div class="port-label cyan">Port 1317 &mdash; api.testnet.novamoney.io</div>
+                    <div class="port-apis">
+                        <div class="port-api">Cosmos REST &nbsp;/cosmos/...</div>
+                        <div class="port-api">Evmos modules &nbsp;/evmos/...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== JSON-RPC ====== -->
+<div class="section" id="json-rpc">
+    <h2>1. JSON-RPC API <span style="font-size:0.9rem;color:var(--text3);font-weight:400;">(Port 8545)</span></h2>
+    <p data-i18n="rpc_desc">The standard Ethereum JSON-RPC interface. Allows wallets (MetaMask) and libraries (ethers.js, web3.js) to interact with the blockchain: send transactions, read balances, deploy contracts, and query blocks.</p>
+    <p><strong>Base URL:</strong> <code style="background:var(--bg3);padding:2px 8px;border-radius:4px;color:var(--cyan);font-family:monospace;">https://rpc.testnet.novamoney.io</code></p>
+
+    <h3 data-i18n="rpc_methods_title">Available Methods</h3>
+    <div style="overflow-x:auto;">
+    <table>
+        <thead>
+            <tr><th>Method</th><th data-i18n="th_desc">Description</th><th data-i18n="th_usage">Example Usage</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>eth_blockNumber</code></td><td data-i18n="rpc_blocknum">Latest block number</td><td data-i18n="rpc_blocknum_use">Get chain height</td></tr>
+            <tr><td><code>eth_chainId</code></td><td data-i18n="rpc_chainid">Network ID (7575757)</td><td data-i18n="rpc_chainid_use">MetaMask identifies the network</td></tr>
+            <tr><td><code>eth_getBalance</code></td><td data-i18n="rpc_balance">Account balance</td><td data-i18n="rpc_balance_use">Show NVM in wallet</td></tr>
+            <tr><td><code>eth_getTransactionCount</code></td><td data-i18n="rpc_nonce">Account nonce</td><td data-i18n="rpc_nonce_use">Sign transactions</td></tr>
+            <tr><td><code>eth_getCode</code></td><td data-i18n="rpc_code">Contract bytecode</td><td data-i18n="rpc_code_use">Verify if address is contract</td></tr>
+            <tr><td><code>eth_sendRawTransaction</code></td><td data-i18n="rpc_sendtx">Send signed transaction</td><td data-i18n="rpc_sendtx_use">Transfer NVM, deploy contracts</td></tr>
+            <tr><td><code>eth_call</code></td><td data-i18n="rpc_call">Read-only execution</td><td data-i18n="rpc_call_use">Read ERC-20 balanceOf()</td></tr>
+            <tr><td><code>eth_estimateGas</code></td><td data-i18n="rpc_gas">Estimate gas</td><td data-i18n="rpc_gas_use">Calculate fee before sending</td></tr>
+            <tr><td><code>eth_getTransactionReceipt</code></td><td data-i18n="rpc_receipt">Transaction receipt</td><td data-i18n="rpc_receipt_use">Verify if tx succeeded</td></tr>
+            <tr><td><code>eth_getTransactionByHash</code></td><td data-i18n="rpc_txhash">Transaction details</td><td data-i18n="rpc_txhash_use">Show from, to, value, gas</td></tr>
+            <tr><td><code>eth_getBlockByNumber</code></td><td data-i18n="rpc_blockbynum">Block by number</td><td data-i18n="rpc_blockbynum_use">Block explorer</td></tr>
+            <tr><td><code>eth_getBlockByHash</code></td><td data-i18n="rpc_blockbyhash">Block by hash</td><td data-i18n="rpc_blockbyhash_use">Lookup by hash</td></tr>
+            <tr><td><code>eth_gasPrice</code></td><td data-i18n="rpc_gasprice">Gas price (20 Gwei)</td><td data-i18n="rpc_gasprice_use">Calculate fees</td></tr>
+            <tr><td><code>eth_getLogs</code></td><td data-i18n="rpc_logs">Contract logs/events</td><td data-i18n="rpc_logs_use">dApps read Transfer, Approval events</td></tr>
+            <tr><td><code>eth_getStorageAt</code></td><td data-i18n="rpc_storage">Contract storage</td><td data-i18n="rpc_storage_use">Read state variables</td></tr>
+            <tr><td><code>eth_accounts</code></td><td data-i18n="rpc_accounts">Node accounts (empty)</td><td data-i18n="rpc_accounts_use">MetaMask requirement</td></tr>
+            <tr><td><code>eth_mining</code></td><td data-i18n="rpc_mining">Validating status (true)</td><td data-i18n="rpc_mining_use">Node status</td></tr>
+            <tr><td><code>eth_syncing</code></td><td data-i18n="rpc_syncing">Sync status</td><td data-i18n="rpc_syncing_use">Sync check</td></tr>
+            <tr><td><code>eth_maxPriorityFeePerGas</code></td><td data-i18n="rpc_priority">Priority fee (1 Gwei)</td><td data-i18n="rpc_priority_use">EIP-1559 gas estimation</td></tr>
+            <tr><td><code>eth_feeHistory</code></td><td data-i18n="rpc_feehistory">Fee history</td><td data-i18n="rpc_feehistory_use">MetaMask gas estimation</td></tr>
+            <tr><td><code>net_version</code></td><td data-i18n="rpc_netver">Network ID</td><td data-i18n="rpc_netver_use">Identification</td></tr>
+            <tr><td><code>net_listening</code></td><td data-i18n="rpc_listening">Accepting connections</td><td data-i18n="rpc_listening_use">Status</td></tr>
+            <tr><td><code>net_peerCount</code></td><td data-i18n="rpc_peers">Peer count</td><td data-i18n="rpc_peers_use">Diagnostics</td></tr>
+            <tr><td><code>web3_clientVersion</code></td><td data-i18n="rpc_version">Node version</td><td data-i18n="rpc_version_use">Identification</td></tr>
+        </tbody>
+    </table>
+    </div>
+
+    <h3 data-i18n="rpc_examples_title">Usage Examples</h3>
+
+    <div class="tab-group" data-tabs="rpc-examples">
+        <button class="tab-btn active" data-call="switchTab" data-args="[&quot;$this&quot;,&quot;rpc-examples&quot;,&quot;rpc-curl&quot;]">cURL</button>
+        <button class="tab-btn" data-call="switchTab" data-args="[&quot;$this&quot;,&quot;rpc-examples&quot;,&quot;rpc-js&quot;]">JavaScript</button>
+    </div>
+
+    <div class="tab-content active" id="rpc-curl">
+        <div class="code-block"><span class="code-label">bash</span><span class="cmt"># Get latest block number</span>
+curl -X POST https://rpc.testnet.novamoney.io \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'</span>
+
+<span class="cmt"># Response:</span>
+<span class="cmt"># {"jsonrpc":"2.0","id":1,"result":"0x1a"}</span>
+
+<span class="cmt"># Get account balance</span>
+curl -X POST https://rpc.testnet.novamoney.io \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"jsonrpc":"2.0","method":"eth_getBalance","params":["0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266","latest"],"id":2}'</span>
+
+<span class="cmt"># Response:</span>
+<span class="cmt"># {"jsonrpc":"2.0","id":2,"result":"0x152d3a4abc1994100000"}</span></div>
+    </div>
+
+    <div class="tab-content" id="rpc-js">
+        <div class="code-block"><span class="code-label">javascript</span><span class="kw">const</span> { ethers } = <span class="fn">require</span>(<span class="str">'ethers'</span>);
+
+<span class="kw">const</span> provider = <span class="kw">new</span> ethers.<span class="fn">JsonRpcProvider</span>(<span class="str">'https://rpc.testnet.novamoney.io'</span>);
+
+<span class="cmt">// Read balance</span>
+<span class="kw">const</span> balance = <span class="kw">await</span> provider.<span class="fn">getBalance</span>(<span class="str">'0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266'</span>);
+console.<span class="fn">log</span>(<span class="str">'Balance:'</span>, ethers.<span class="fn">formatEther</span>(balance), <span class="str">'NVM'</span>);
+
+<span class="cmt">// Send transaction</span>
+<span class="kw">const</span> wallet = <span class="kw">new</span> ethers.<span class="fn">Wallet</span>(<span class="str">'your_private_key'</span>, provider);
+<span class="kw">const</span> tx = <span class="kw">await</span> wallet.<span class="fn">sendTransaction</span>({
+    <span class="key">to</span>: <span class="str">'0xDestination...'</span>,
+    <span class="key">value</span>: ethers.<span class="fn">parseEther</span>(<span class="str">'10.0'</span>),
+});
+<span class="kw">const</span> receipt = <span class="kw">await</span> tx.<span class="fn">wait</span>();
+console.<span class="fn">log</span>(<span class="str">'TX confirmed in block:'</span>, receipt.blockNumber);</div>
+    </div>
+</div>
+
+<!-- ====== COSMOS REST ====== -->
+<div class="section" id="rest-api">
+    <h2>2. Cosmos REST API <span style="font-size:0.9rem;color:var(--text3);font-weight:400;">(Port 1317)</span></h2>
+    <p data-i18n="rest_desc">Standard Cosmos SDK REST API (LCD) plus the Evmos modules. Use it for chain-level data the EVM JSON-RPC does not expose: validators, staking rewards, total supply, inflation and governance. Read-only GET endpoints return JSON.</p>
+    <p><strong>Base URL:</strong> <code style="background:var(--bg3);padding:2px 8px;border-radius:4px;color:var(--cyan);font-family:monospace;">https://api.testnet.novamoney.io</code></p>
+
+    <div class="card">
+        <ul>
+            <li data-i18n="rest_units"><strong>Units:</strong> amounts are in <code>anvm</code> (1 NVM = 10<sup>18</sup> anvm), as decimal strings.</li>
+            <li data-i18n="rest_addr"><strong>Addresses:</strong> every account has a 0x address (EVM) and an <code>evmos1&hellip;</code> address (Cosmos) &mdash; same key, two encodings. Convert with <code>/evmos/evm/v1/cosmos_account/{0x&hellip;}</code>.</li>
+            <li data-i18n="rest_cors"><strong>CORS:</strong> GET requests are open to any origin, so you can call the API directly from the browser. Other methods are not allowed cross-origin.</li>
+        </ul>
+    </div>
+
+    <h3 data-i18n="rest_endpoints_title">Endpoints</h3>
+    <div style="overflow-x:auto;">
+    <table>
+        <thead><tr><th data-i18n="rest_th_group">Group</th><th>Path</th><th data-i18n="th_desc">Description</th></tr></thead>
+        <tbody>
+            <tr><td>Chain</td><td><code>/cosmos/base/tendermint/v1beta1/node_info</code></td><td>Node and network info (chain ID, version)</td></tr>
+            <tr><td>Chain</td><td><code>/cosmos/base/tendermint/v1beta1/blocks/latest</code></td><td>Latest block</td></tr>
+            <tr><td>Chain</td><td><code>/cosmos/base/tendermint/v1beta1/blocks/{height}</code></td><td>Block by height</td></tr>
+            <tr><td>Chain</td><td><code>/cosmos/tx/v1beta1/txs/{hash}</code></td><td>Cosmos transaction by hash (staking, gov, &hellip;)</td></tr>
+            <tr><td>Accounts</td><td><code>/evmos/evm/v1/cosmos_account/{0x&hellip;}</code></td><td>Convert a 0x address to its evmos1&hellip; address</td></tr>
+            <tr><td>Accounts</td><td><code>/evmos/evm/v1/balances/{0x&hellip;}</code></td><td>NVM balance of a 0x address (in anvm)</td></tr>
+            <tr><td>Accounts</td><td><code>/cosmos/bank/v1beta1/balances/{evmos1&hellip;}</code></td><td>Balances of an evmos1&hellip; address</td></tr>
+            <tr><td>Accounts</td><td><code>/cosmos/auth/v1beta1/accounts/{evmos1&hellip;}</code></td><td>Account number and sequence</td></tr>
+            <tr><td>Supply</td><td><code>/cosmos/bank/v1beta1/supply/by_denom?denom=anvm</code></td><td>Total NVM supply</td></tr>
+            <tr><td>Staking</td><td><code>/cosmos/staking/v1beta1/validators</code></td><td>Validators: stake, commission, status, jailed</td></tr>
+            <tr><td>Staking</td><td><code>/cosmos/staking/v1beta1/pool</code></td><td>Bonded / not-bonded totals</td></tr>
+            <tr><td>Staking</td><td><code>/cosmos/slashing/v1beta1/signing_infos</code></td><td>Validator uptime, missed blocks, jail info</td></tr>
+            <tr><td>Rewards</td><td><code>/cosmos/distribution/v1beta1/delegators/{evmos1&hellip;}/rewards</code></td><td>Unclaimed staking rewards of a delegator</td></tr>
+            <tr><td>Rewards</td><td><code>/cosmos/distribution/v1beta1/community_pool</code></td><td>Community pool balance</td></tr>
+            <tr><td>Rewards</td><td><code>/cosmos/distribution/v1beta1/params</code></td><td>Community tax and distribution params</td></tr>
+            <tr><td>Tokenomics</td><td><code>/evmos/inflation/v1/params</code></td><td>Emission curve (a, r, c) and distribution</td></tr>
+            <tr><td>Tokenomics</td><td><code>/evmos/epochs/v1/epochs</code></td><td>Daily epoch (emission happens at each day epoch)</td></tr>
+            <tr><td>Fees</td><td><code>/evmos/feemarket/v1/base_fee</code></td><td>Current EIP-1559 base fee</td></tr>
+            <tr><td>Governance</td><td><code>/cosmos/gov/v1/proposals</code></td><td>Governance proposals and status</td></tr>
+        </tbody>
+    </table>
+    </div>
+
+    <h3 data-i18n="rest_examples_title">Examples</h3>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method-badge method-get">GET</span>
+            <span class="endpoint-path">/evmos/evm/v1/cosmos_account/{0x&hellip;}</span>
+        </div>
+        <div class="endpoint-desc">0x &rarr; evmos1 address conversion.</div>
+        <div class="code-block"><span class="code-label">bash</span>curl https://api.testnet.novamoney.io/evmos/evm/v1/cosmos_account/0xEe4105eff321E1B1147D49846728d94eF5292753</div>
+        <h4 data-i18n="response_label">Response</h4>
+        <div class="code-block"><span class="code-label">json</span>{
+  <span class="key">"cosmos_address"</span>: <span class="str">"evmos1aeqstmlny8smz9rafxzxw2xefm6jjf6ntz89yz"</span>,
+  <span class="key">"sequence"</span>: <span class="str">"6"</span>,
+  <span class="key">"account_number"</span>: <span class="str">"0"</span>
+}</div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method-badge method-get">GET</span>
+            <span class="endpoint-path">/cosmos/bank/v1beta1/supply/by_denom?denom=anvm</span>
+        </div>
+        <div class="endpoint-desc">Total supply (divide by 10<sup>18</sup> for NVM).</div>
+        <div class="code-block"><span class="code-label">bash</span>curl "https://api.testnet.novamoney.io/cosmos/bank/v1beta1/supply/by_denom?denom=anvm"</div>
+        <h4 data-i18n="response_label">Response</h4>
+        <div class="code-block"><span class="code-label">json</span>{
+  <span class="key">"amount"</span>: {
+    <span class="key">"denom"</span>: <span class="str">"anvm"</span>,
+    <span class="key">"amount"</span>: <span class="str">"10008809941525799978083264"</span>
+  }
+}</div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method-badge method-get">GET</span>
+            <span class="endpoint-path">/cosmos/distribution/v1beta1/delegators/{evmos1&hellip;}/rewards</span>
+        </div>
+        <div class="endpoint-desc">Unclaimed staking rewards per validator.</div>
+        <div class="code-block"><span class="code-label">bash</span>curl https://api.testnet.novamoney.io/cosmos/distribution/v1beta1/delegators/evmos1aeqstmlny8smz9rafxzxw2xefm6jjf6ntz89yz/rewards</div>
+        <h4 data-i18n="response_label">Response</h4>
+        <div class="code-block"><span class="code-label">json</span>{
+  <span class="key">"rewards"</span>: [{
+    <span class="key">"validator_address"</span>: <span class="str">"evmosvaloper1aeqstmlny8smz9rafxzxw2xefm6jjf6nxvg49l"</span>,
+    <span class="key">"reward"</span>: [{ <span class="key">"denom"</span>: <span class="str">"anvm"</span>, <span class="key">"amount"</span>: <span class="str">"4762867499852033000000.0"</span> }]
+  }],
+  <span class="key">"total"</span>: [{ <span class="key">"denom"</span>: <span class="str">"anvm"</span>, <span class="key">"amount"</span>: <span class="str">"4762867499852033000000.0"</span> }]
+}</div>
+    </div>
+
+    <div class="endpoint">
+        <div class="endpoint-header">
+            <span class="method-badge method-get">GET</span>
+            <span class="endpoint-path">/cosmos/staking/v1beta1/pool</span>
+        </div>
+        <div class="endpoint-desc">Total bonded stake.</div>
+        <div class="code-block"><span class="code-label">bash</span>curl https://api.testnet.novamoney.io/cosmos/staking/v1beta1/pool</div>
+        <h4 data-i18n="response_label">Response</h4>
+        <div class="code-block"><span class="code-label">json</span>{
+  <span class="key">"pool"</span>: {
+    <span class="key">"not_bonded_tokens"</span>: <span class="str">"98009020000000000000000"</span>,
+    <span class="key">"bonded_tokens"</span>: <span class="str">"1999999000000000000000000"</span>
+  }
+}</div>
+    </div>
+
+    <h3 data-i18n="rest_usage_title">Usage from JavaScript &amp; Python</h3>
+
+    <div class="tab-group" data-tabs="rest-examples">
+        <button class="tab-btn active" data-call="switchTab" data-args="[&quot;$this&quot;,&quot;rest-examples&quot;,&quot;rest-js&quot;]">JavaScript</button>
+        <button class="tab-btn" data-call="switchTab" data-args="[&quot;$this&quot;,&quot;rest-examples&quot;,&quot;rest-py&quot;]">Python</button>
+    </div>
+
+    <div class="tab-content active" id="rest-js">
+        <div class="code-block"><span class="code-label">javascript</span><span class="cmt">// Browser or Node.js 18+</span>
+<span class="kw">const</span> API = <span class="str">'https://api.testnet.novamoney.io'</span>;
+<span class="kw">const</span> toNVM = (anvm) =&gt; Number(BigInt(anvm.split(<span class="str">'.'</span>)[0])) / 1e18;
+
+<span class="cmt">// Total supply</span>
+<span class="kw">const</span> supply = <span class="kw">await</span> (<span class="kw">await</span> <span class="fn">fetch</span>(API + <span class="str">'/cosmos/bank/v1beta1/supply/by_denom?denom=anvm'</span>)).<span class="fn">json</span>();
+console.<span class="fn">log</span>(toNVM(supply.amount.amount), <span class="str">'NVM'</span>);
+
+<span class="cmt">// Validators</span>
+<span class="kw">const</span> { validators } = <span class="kw">await</span> (<span class="kw">await</span> <span class="fn">fetch</span>(API + <span class="str">'/cosmos/staking/v1beta1/validators'</span>)).<span class="fn">json</span>();
+validators.<span class="fn">forEach</span>(v =&gt; console.<span class="fn">log</span>(v.description.moniker, v.status, toNVM(v.tokens)));</div>
+    </div>
+
+    <div class="tab-content" id="rest-py">
+        <div class="code-block"><span class="code-label">python</span><span class="kw">import</span> requests
+API = <span class="str">'https://api.testnet.novamoney.io'</span>
+
+<span class="cmt"># Total supply</span>
+r = requests.<span class="fn">get</span>(API + <span class="str">'/cosmos/bank/v1beta1/supply/by_denom'</span>, params={<span class="str">'denom'</span>: <span class="str">'anvm'</span>})
+<span class="fn">print</span>(<span class="fn">int</span>(r.<span class="fn">json</span>()[<span class="str">'amount'</span>][<span class="str">'amount'</span>]) / 1e18, <span class="str">'NVM'</span>)
+
+<span class="cmt"># Validators</span>
+<span class="kw">for</span> v <span class="kw">in</span> requests.<span class="fn">get</span>(API + <span class="str">'/cosmos/staking/v1beta1/validators'</span>).<span class="fn">json</span>()[<span class="str">'validators'</span>]:
+    <span class="fn">print</span>(v[<span class="str">'description'</span>][<span class="str">'moniker'</span>], v[<span class="str">'status'</span>], <span class="fn">int</span>(v[<span class="str">'tokens'</span>]) / 1e18)</div>
+    </div>
+</div>
+
+<!-- ====== INTEGRATION ====== -->
+<div class="section" id="integration">
+    <h2 data-i18n="integration_title">Integration Examples</h2>
+
+    <h3 data-i18n="integration_node_title">Starting the Node with All APIs</h3>
+
+    <div class="tab-group" data-tabs="node-start">
+        <button class="tab-btn active" data-call="switchTab" data-args="[&quot;$this&quot;,&quot;node-start&quot;,&quot;node-linux&quot;]">Linux / Mac</button>
+        <button class="tab-btn" data-call="switchTab" data-args="[&quot;$this&quot;,&quot;node-start&quot;,&quot;node-win&quot;]">Windows</button>
+    </div>
+
+    <div class="tab-content active" id="node-linux">
+        <div class="code-block"><span class="code-label">bash</span># NovaMoney runs on Cosmos SDK + CometBFT with the go-ethereum EVM (evmosd).
+# The EVM JSON-RPC (:8545) is enabled in app.toml under [json-rpc].
+# Start the node:
+evmosd start --home ~/.novamoney-cosmos</div>
+    </div>
+
+    <div class="tab-content" id="node-win">
+        <div class="code-block"><span class="code-label">note</span>Validator / full nodes run on Linux. Use a Linux VPS (or WSL2) to run evmosd.</div>
+    </div>
+
+    <p data-i18n="integration_startup_msg">On startup the node exposes:</p>
+    <div class="code-block"><span class="code-label">output</span>EVM JSON-RPC listening on 0.0.0.0:8545
+Cosmos REST (LCD) listening on 127.0.0.1:1317
+CometBFT RPC listening on 127.0.0.1:26657
+P2P listening on 0.0.0.0:26656</div>
+</div>
+
+<!-- ====== METAMASK ====== -->
+<div class="section" id="metamask">
+    <h2 data-i18n="metamask_title">MetaMask Configuration</h2>
+    <p data-i18n="metamask_desc">Connect MetaMask to NovaMoney in a few simple steps:</p>
+
+    <div class="card">
+        <ol class="steps">
+            <li data-i18n="mm_step1">Open MetaMask</li>
+            <li data-i18n="mm_step2">Go to <strong>Settings &gt; Networks &gt; Add Network</strong></li>
+            <li data-i18n="mm_step3">Set <strong>Network Name</strong>: <code style="background:var(--bg3);padding:2px 6px;border-radius:4px;color:var(--cyan);font-family:monospace;">NovaMoney Testnet</code></li>
+            <li data-i18n="mm_step4">Set <strong>RPC URL</strong>: <code style="background:var(--bg3);padding:2px 6px;border-radius:4px;color:var(--cyan);font-family:monospace;">https://rpc.testnet.novamoney.io</code></li>
+            <li data-i18n="mm_step5">Set <strong>Chain ID</strong>: <code style="background:var(--bg3);padding:2px 6px;border-radius:4px;color:var(--cyan);font-family:monospace;">7575757</code></li>
+            <li data-i18n="mm_step6">Set <strong>Currency Symbol</strong>: <code style="background:var(--bg3);padding:2px 6px;border-radius:4px;color:var(--cyan);font-family:monospace;">NVM</code></li>
+            <li data-i18n="mm_step7">Save and select the network</li>
+        </ol>
+    </div>
+</div>
+
+<!-- ====== SUMMARY ====== -->
+<div class="section" id="summary">
+    <h2 data-i18n="summary_title">API Summary</h2>
+    <div style="overflow-x:auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>API</th>
+                <th data-i18n="th_port">Port</th>
+                <th>Base URL</th>
+                <th data-i18n="th_method">Method</th>
+                <th data-i18n="th_primary_use">Primary Use</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong style="color:var(--accent2);">JSON-RPC</strong></td>
+                <td>8545</td>
+                <td><code>https://rpc.testnet.novamoney.io</code></td>
+                <td>POST</td>
+                <td data-i18n="sum_rpc_use">Wallets, ethers.js</td>
+            </tr>
+            <tr>
+                <td><strong style="color:var(--cyan);">Cosmos REST</strong></td>
+                <td>1317</td>
+                <td><code>https://api.testnet.novamoney.io</code></td>
+                <td>GET</td>
+                <td data-i18n="sum_rest_use">Staking, rewards, supply, governance</td>
+            </tr>
+        </tbody>
+    </table>
+    </div>
+</div>
+
+</div><!-- end wp-content -->
+
+<!-- Footer -->
+<div class="wp-footer">
+    <p data-i18n="footer_license">NovaMoney is open-source software released under the MIT / Apache-2.0 dual license.</p>
+    <p style="margin-top:8px" data-i18n="footer_github">GitHub: <a href="https://github.com/SucrePro/redcripto">github.com/SucrePro/redcripto</a></p>
+    <p style="margin-top:16px;color:var(--text3)" data-i18n="footer_rights">&copy; 2026 NovaMoney. All rights reserved.</p>
+</div>
+
+<!-- Back to top -->
+<a href="#" class="back-top" id="backTop">&#8593;</a>
+
+<script src="/js/api-docs.js"></script>
+<script src="assets/nova-chain.js" defer></script>
+<script src="/assets/testnet-banner.js" defer></script>
+<script src="/js/actions.js"></script>
+</body>
+</html>

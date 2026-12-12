@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy — NovaMoney</title>
+<link rel="icon" type="image/png" href="images/favicon-32.png">
+<meta name="description" content="NovaMoney Privacy Policy. Learn how we handle your data on the NovaMoney blockchain network.">
+<style>
+:root {
+    --bg: #05070D;
+    --bg2: #0B1426;
+    --bg3: #142B4A;
+    --border: #1c3252;
+    --text: #F5F7FA;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --accent: #F5B82E;
+    --accent2: #FF8C00;
+    --accent3: #FFD966;
+    --cyan: #06b6d4;
+    --green: #22c55e;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent3); }
+
+/* ── Nav ── */
+.nav { position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(7,11,20,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.nav-inner { max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.nav-logo-icon { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+.nav-logo-text { font-size: 20px; font-weight: 800; background: linear-gradient(135deg, var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a { color: var(--text2); font-size: 14px; font-weight: 500; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-cta { background: linear-gradient(135deg, var(--accent2), var(--accent3)); color: #05070D; padding: 10px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; transition: opacity 0.2s; }
+.nav-cta:hover { opacity: 0.9; color: #05070D; }
+
+/* ── Language Dropdown ── */
+.lang-dropdown { position: relative; }
+.lang-dropdown-btn { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+.lang-dropdown-btn:hover { border-color: var(--accent); color: var(--text); }
+.lang-dropdown-menu { display: none; position: absolute; top: calc(100% + 6px); right: 0; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 100; }
+.lang-dropdown.open .lang-dropdown-menu { display: block; }
+.lang-dropdown-menu button { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--text2); padding: 10px 16px; font-size: 13px; cursor: pointer; font-weight: 500; }
+.lang-dropdown-menu button:hover { background: var(--bg3); color: var(--text); }
+.lang-dropdown-menu button.active { color: var(--accent); background: rgba(245,184,46,0.1); }
+
+/* ── Hero Header ── */
+.hero { padding: 140px 24px 60px; text-align: center; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%); width: 800px; height: 800px; background: radial-gradient(circle, rgba(245,184,46,0.12) 0%, transparent 70%); pointer-events: none; }
+.hero h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 800; line-height: 1.2; margin-bottom: 16px; background: linear-gradient(135deg, var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero .updated { font-size: 16px; color: var(--text3); }
+
+/* ── Content ── */
+.content { max-width: 880px; margin: 0 auto; padding: 0 24px 80px; }
+.policy-section { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 32px; margin-bottom: 24px; transition: border-color 0.3s; }
+.policy-section:hover { border-color: rgba(245,184,46,0.3); }
+.section-number { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent2), var(--accent3)); color: #05070D; border-radius: 50%; font-weight: 800; font-size: 14px; margin-right: 12px; flex-shrink: 0; }
+.section-header { display: flex; align-items: center; margin-bottom: 16px; }
+.section-header h2 { font-size: 20px; font-weight: 700; }
+.policy-section p { color: var(--text2); font-size: 15px; margin-bottom: 12px; line-height: 1.7; }
+.policy-section p:last-child { margin-bottom: 0; }
+.policy-section ul { list-style: none; padding: 0; margin: 0 0 12px 0; }
+.policy-section ul:last-child { margin-bottom: 0; }
+.policy-section li { color: var(--text2); font-size: 15px; padding: 6px 0 6px 24px; position: relative; line-height: 1.6; }
+.policy-section li::before { content: ''; position: absolute; left: 4px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); opacity: 0.6; }
+.policy-section .sub-title { font-size: 15px; font-weight: 600; color: var(--cyan); margin-bottom: 8px; margin-top: 12px; }
+.policy-section .sub-title:first-of-type { margin-top: 0; }
+.policy-section a { color: var(--accent); }
+.policy-section a:hover { color: var(--accent3); }
+
+/* ── Footer ── */
+.footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 48px 24px; }
+.footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 48px; }
+.footer-col h4 { font-size: 14px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+.footer-col a { display: block; color: var(--text3); font-size: 14px; margin-bottom: 8px; }
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom { max-width: 1200px; margin: 32px auto 0; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text3); text-align: center; }
+
+/* ── Back to Top ── */
+.back-to-top { position: fixed; bottom: 32px; right: 32px; width: 44px; height: 44px; background: linear-gradient(135deg, var(--accent2), var(--accent3)); color: #05070D; border: none; border-radius: 50%; font-size: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 90; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(245,184,46,0.3); }
+.back-to-top.visible { opacity: 1; visibility: visible; }
+.back-to-top:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(245,184,46,0.4); }
+
+/* ── Hamburger Menu ── */
+.hamburger { display: none; position: fixed; top: 12px; right: 16px; z-index: 1000; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; color: var(--text); font-size: 1.4rem; line-height: 1; }
+.mobile-menu { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(7,11,20,0.97); z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.mobile-menu.open { display: flex; }
+.mobile-menu a { color: var(--text); font-size: 1.2rem; padding: 12px 24px; text-decoration: none; }
+.mobile-menu .close-btn { position: absolute; top: 12px; right: 16px; font-size: 1.8rem; color: var(--text); cursor: pointer; background: none; border: none; }
+.mobile-menu .lang-btns { display: flex; gap: 12px; margin-bottom: 24px; }
+.mobile-menu .lang-btns button { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 1rem; font-weight: 600; }
+.mobile-menu .lang-btns button.active { background: var(--accent); color: #fff; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .hamburger { display: block; }
+    .nav-links { display: none !important; }
+    .nav-right { display: none !important; }
+    .nav-inner { padding: 12px 16px; }
+    .hero { padding: 110px 16px 40px; }
+    .hero h1 { font-size: 1.6rem; }
+    .content { padding: 0 16px 60px; }
+    .policy-section { padding: 24px; }
+    .section-header h2 { font-size: 17px; }
+    .footer-inner { flex-direction: column; gap: 32px; }
+    .back-to-top { bottom: 20px; right: 20px; width: 40px; height: 40px; font-size: 18px; }
+}
+</style>
+  <link rel="stylesheet" href="assets/nova-theme.css">
+</head>
+<body>
+<canvas id="bg-chain" aria-hidden="true"></canvas>
+
+<div class="hamburger" data-class="add:open" data-target=".mobile-menu">&#9776;</div>
+<div class="mobile-menu">
+    <button class="close-btn" data-class="remove:open" data-parent>&times;</button>
+    <div class="lang-btns">
+        <button data-call="setLang" data-args="[&quot;en&quot;]" data-class="remove:open" data-closest=".mobile-menu" id="mob-en" class="active">EN</button>
+        <button data-call="setLang" data-args="[&quot;es&quot;]" data-class="remove:open" data-closest=".mobile-menu" id="mob-es">ES</button>
+        <button data-call="setLang" data-args="[&quot;pt&quot;]" data-class="remove:open" data-closest=".mobile-menu" id="mob-pt">PT</button>
+    </div>
+    <a href="index.html" data-i18n="nav_home">Home</a>
+    <a href="about.html" data-i18n="nav_about">About</a>
+    <a href="whitepaper.html">Whitepaper</a>
+    <a href="api-docs.html" data-i18n="nav_api">API Docs</a>
+</div>
+
+<nav class="nav">
+<div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+        <img src="images/logo-icon-64.png" alt="" class="nav-logo-icon">
+        <span class="nav-logo-text">NovaMoney</span>
+    </a>
+    <div class="nav-links">
+        <a href="index.html" data-i18n="nav_home">Home</a>
+        <a href="about.html" data-i18n="nav_about">About</a>
+        <a href="whitepaper.html">Whitepaper</a>
+        <a href="api-docs.html" data-i18n="nav_api">API Docs</a>
+    </div>
+    <div class="nav-right">
+        <div class="lang-dropdown" id="langDropdown">
+            <button class="lang-dropdown-btn" data-class="toggle:open" data-parent>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg>
+                <span id="currentLang">EN</span>
+            </button>
+            <div class="lang-dropdown-menu">
+                <button data-call="setLang" data-args="[&quot;en&quot;]" id="dl-en" class="active">English</button>
+                <button data-call="setLang" data-args="[&quot;es&quot;]" id="dl-es">Espanol</button>
+                <button data-call="setLang" data-args="[&quot;pt&quot;]" id="dl-pt">Portugues</button>
+            </div>
+        </div>
+        <a href="index.html" class="nav-cta" data-i18n="nav_back">Back to Home</a>
+    </div>
+</div>
+</nav>
+
+<section class="hero">
+    <h1 data-i18n="title">Privacy Policy</h1>
+    <p class="updated" data-i18n="updated">Last updated: March 30, 2026</p>
+</section>
+
+<div class="content">
+
+    <!-- Section 1 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">1</span>
+            <h2 data-i18n="s1_title">Information We Collect</h2>
+        </div>
+        <p class="sub-title" data-i18n="s1_sub1">What we DON'T collect:</p>
+        <ul>
+            <li data-i18n="s1_no1">Name, address, or personal identification data</li>
+            <li data-i18n="s1_no2">Banking or financial institution information</li>
+            <li data-i18n="s1_no3">Private keys or seed phrases</li>
+        </ul>
+        <p class="sub-title" data-i18n="s1_sub2">What may be collected automatically:</p>
+        <ul>
+            <li data-i18n="s1_yes1">Public wallet addresses used on the network</li>
+            <li data-i18n="s1_yes2">Blockchain transactions (publicly visible)</li>
+            <li data-i18n="s1_yes3">Technical data (IP address, browser type, device) when using our website</li>
+        </ul>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">2</span>
+            <h2 data-i18n="s2_title">Use of Information</h2>
+        </div>
+        <p data-i18n="s2_intro">The information collected is used to:</p>
+        <ul>
+            <li data-i18n="s2_use1">Operate and maintain the blockchain network</li>
+            <li data-i18n="s2_use2">Improve user experience</li>
+            <li data-i18n="s2_use3">Ensure security and prevent abuse</li>
+            <li data-i18n="s2_use4">Comply with applicable legal obligations</li>
+        </ul>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">3</span>
+            <h2 data-i18n="s3_title">Public Nature of the Blockchain</h2>
+        </div>
+        <p data-i18n="s3_p1">NovaMoney is a public blockchain. All transactions recorded on the network are immutable and publicly visible.</p>
+        <p data-i18n="s3_p2">Any address and its associated transactions can be viewed through block explorers. Users should be aware that on-chain activity is not private.</p>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">4</span>
+            <h2 data-i18n="s4_title">Cookies and Tracking Technologies</h2>
+        </div>
+        <p data-i18n="s4_p1">Our website may use cookies and similar technologies for:</p>
+        <ul>
+            <li data-i18n="s4_c1">Traffic analysis and usage statistics</li>
+            <li data-i18n="s4_c2">Website performance optimization</li>
+            <li data-i18n="s4_c3">Content personalization</li>
+        </ul>
+        <p data-i18n="s4_p2">You can disable cookies through your browser settings. Some features may be limited without them.</p>
+    </div>
+
+    <!-- Section 5 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">5</span>
+            <h2 data-i18n="s5_title">Security</h2>
+        </div>
+        <p data-i18n="s5_p1">We implement appropriate technical and organizational measures to protect the information we process. However, no system is 100% secure.</p>
+        <p data-i18n="s5_p2">Users are responsible for safeguarding their own private keys and seed phrases. NovaMoney will never request this information.</p>
+    </div>
+
+    <!-- Section 6 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">6</span>
+            <h2 data-i18n="s6_title">Third-Party Services</h2>
+        </div>
+        <p data-i18n="s6_p1">NovaMoney may interact with third-party services including:</p>
+        <ul>
+            <li data-i18n="s6_s1">Block explorers</li>
+            <li data-i18n="s6_s2">RPC providers</li>
+            <li data-i18n="s6_s3">Analytics tools</li>
+        </ul>
+        <p data-i18n="s6_p2">These services have their own privacy policies. We encourage users to review them.</p>
+    </div>
+
+    <!-- Section 7 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">7</span>
+            <h2 data-i18n="s7_title">User Rights</h2>
+        </div>
+        <p data-i18n="s7_intro">Users may exercise the following rights regarding their personal data:</p>
+        <ul>
+            <li data-i18n="s7_r1">Access the data we hold about them</li>
+            <li data-i18n="s7_r2">Request deletion of their personal data</li>
+            <li data-i18n="s7_r3">Limit the processing of their data</li>
+        </ul>
+        <p data-i18n="s7_p2">Please note that data recorded on the blockchain cannot be modified or deleted due to its immutable nature.</p>
+    </div>
+
+    <!-- Section 8 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">8</span>
+            <h2 data-i18n="s8_title">Changes to This Policy</h2>
+        </div>
+        <p data-i18n="s8_p1">We reserve the right to update this privacy policy at any time. Any changes will be published on this page with a revised update date.</p>
+        <p data-i18n="s8_p2">We recommend reviewing this page periodically to stay informed.</p>
+    </div>
+
+    <!-- Section 9 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">9</span>
+            <h2 data-i18n="s9_title">Contact</h2>
+        </div>
+        <p data-i18n="s9_p1">If you have questions about this privacy policy, you can reach us at:</p>
+        <ul>
+            <li>Email: <a href="mailto:contacto@testnet.novamoney.io">contacto@testnet.novamoney.io</a></li>
+            <li>Web: <a href="https://testnet.novamoney.io" target="_blank">testnet.novamoney.io</a></li>
+        </ul>
+    </div>
+
+    <!-- Section 10 -->
+    <div class="policy-section">
+        <div class="section-header">
+            <span class="section-number">10</span>
+            <h2 data-i18n="s10_title">Acceptance</h2>
+        </div>
+        <p data-i18n="s10_p1">By using the NovaMoney network, its website, or any associated services, you agree to the terms outlined in this privacy policy.</p>
+    </div>
+
+</div>
+
+<button class="back-to-top" id="backToTop" data-call="scrollTo" data-args="[{&quot;top&quot;:0,&quot;behavior&quot;:&quot;smooth&quot;}]">&#8593;</button>
+
+<footer class="footer">
+<div class="footer-inner">
+    <div class="footer-col">
+        <h4>NovaMoney</h4>
+        <a href="whitepaper.html">Whitepaper</a>
+        <a href="api-docs.html" data-i18n="footer_api">API Guide</a>
+        <a href="privacy.html" data-i18n="footer_privacy">Privacy Policy</a>
+    </div>
+    <div class="footer-col">
+        <h4 data-i18n="footer_tools">Tools</h4>
+        <a href="https://explorer.testnet.novamoney.io/dashboard.html">Dashboard</a>
+        <a href="https://explorer.testnet.novamoney.io">Block Explorer</a>
+    </div>
+    <div class="footer-col">
+        <h4 data-i18n="footer_devs">Developers</h4>
+        <a href="https://github.com/SucrePro/redcripto" target="_blank">GitHub</a>
+        <a href="docs/development.md" data-i18n="footer_devguide">Development Guide</a>
+        <a href="docs/rpc-api.md" data-i18n="footer_rpc">RPC Reference</a>
+    </div>
+    <div class="footer-col">
+        <h4 data-i18n="footer_network">Network</h4>
+        <a>Chain ID: 7575757</a>
+        <a>Symbol: NVM</a>
+        <a>Block Time: 4s</a>
+        <a>Max Supply: 210M</a>
+    </div>
+</div>
+<div class="footer-bottom">&copy; 2026 NovaMoney. Open source under MIT / Apache-2.0 license.</div>
+</footer>
+
+<script src="/js/privacy.js"></script>
+
+<script src="assets/nova-chain.js" defer></script>
+<script src="/assets/testnet-banner.js" defer></script>
+<script src="/js/actions.js"></script>
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaMoney Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0a0e1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        img, canvas { max-width: 100%; }
+
+        /* ── Header ── */
+        .header {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0d1025 100%);
+            border-bottom: 1px solid #2a2f4a;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            font-size: 22px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #888;
+        }
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 2s infinite;
+        }
+        .status-dot.offline { background: #ef4444; animation: none; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex;
+            background: #111527;
+            border-bottom: 1px solid #2a2f4a;
+            overflow-x: auto;
+        }
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #888;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .tab:hover { color: #ccc; background: #1a1f3a; }
+        .tab.active {
+            color: #a78bfa;
+            border-bottom-color: #8b5cf6;
+            background: #1a1f3a;
+        }
+
+        /* ── Main Content ── */
+        .content { padding: 20px 24px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ── Cards Grid ── */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: #111527;
+            border: 1px solid #2a2f4a;
+            border-radius: 12px;
+            padding: 20px;
+            transition: border-color 0.2s;
+        }
+        .card:hover { border-color: #4a4f6a; }
+        .card .label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .card .value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card .sub { font-size: 12px; color: #666; margin-top: 4px; }
+
+        /* ── Tables ── */
+        .table-container {
+            background: #111527;
+            border: 1px solid #2a2f4a;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .table-header {
+            padding: 16px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-bottom: 1px solid #2a2f4a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .table-header .refresh-btn {
+            background: #2a2f4a;
+            border: none;
+            color: #aaa;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .table-header .refresh-btn:hover { background: #3a3f5a; color: #fff; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            padding: 10px 16px;
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #1a1f3a;
+        }
+        td {
+            padding: 12px 16px;
+            font-size: 13px;
+            border-bottom: 1px solid #1a1f3a;
+        }
+        tr:hover { background: #1a1f3a; }
+        .hash { font-family: monospace; font-size: 12px; color: #8b5cf6; }
+        .addr { font-family: monospace; font-size: 12px; color: #6366f1; }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge.success { background: #052e16; color: #22c55e; }
+        .badge.failed { background: #2e0505; color: #ef4444; }
+        .badge.pending { background: #2e2505; color: #eab308; }
+
+        /* ── Oracle Cards ── */
+        .price-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .price-card {
+            background: #111527;
+            border: 1px solid #2a2f4a;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .price-card .pair {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+        .price-card .price {
+            font-size: 32px;
+            font-weight: 700;
+            color: #22c55e;
+        }
+        .price-card .meta {
+            font-size: 11px;
+            color: #555;
+            margin-top: 8px;
+        }
+        .price-card .stale { color: #ef4444; }
+
+        /* ── GraphQL ── */
+        .graphql-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .graphql-editor, .graphql-result {
+            background: #111527;
+            border: 1px solid #2a2f4a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .graphql-editor textarea, .graphql-result pre {
+            width: 100%;
+            min-height: 400px;
+            background: transparent;
+            color: #e0e0e0;
+            border: none;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            resize: vertical;
+            outline: none;
+        }
+        .graphql-result pre {
+            overflow: auto;
+            white-space: pre-wrap;
+        }
+        .run-btn {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .run-btn:hover { opacity: 0.9; }
+
+        /* ── Oracle Update Form ── */
+        .form-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .form-row input, .form-row select {
+            background: #1a1f3a;
+            border: 1px solid #2a2f4a;
+            color: #e0e0e0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+        }
+        .form-row input:focus { border-color: #6366f1; }
+
+        /* ── Config Panel ── */
+        .config-panel {
+            background: #111527;
+            border: 1px solid #2a2f4a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .config-panel h3 { margin-bottom: 12px; font-size: 14px; }
+        .config-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .config-row label { font-size: 12px; color: #888; width: 100px; }
+        .config-row input {
+            background: #1a1f3a;
+            border: 1px solid #2a2f4a;
+            color: #e0e0e0;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            width: 300px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 12px 16px;
+                align-items: flex-start;
+            }
+            .header h1 { font-size: 18px; }
+            .header .status { font-size: 12px; }
+
+            .tabs {
+                flex-wrap: wrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .tab {
+                padding: 10px 14px;
+                font-size: 12px;
+                flex-shrink: 0;
+            }
+
+            .content { padding: 12px 10px; }
+
+            .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .card { padding: 14px; border-radius: 8px; }
+            .card .value { font-size: 22px; }
+            .card .label { font-size: 11px; }
+            .card .sub { font-size: 11px; }
+
+            .price-cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .price-card { padding: 14px; }
+            .price-card .price { font-size: 22px; }
+            .price-card .pair { font-size: 12px; }
+
+            .table-container { border-radius: 8px; margin-bottom: 16px; }
+            .table-header { padding: 12px 14px; font-size: 13px; }
+            table { display: block; overflow-x: auto; }
+            th { padding: 8px 10px; font-size: 10px; white-space: nowrap; }
+            td { padding: 10px 10px; font-size: 12px; white-space: nowrap; }
+            .hash, .addr { font-size: 11px; }
+
+            .form-row { flex-direction: column; gap: 8px; }
+            .form-row input, .form-row select { width: 100%; }
+
+            .config-panel { padding: 14px; }
+            .config-row { flex-direction: column; gap: 4px; align-items: flex-start; }
+            .config-row label { width: auto; }
+            .config-row input { width: 100%; }
+
+            .graphql-container { grid-template-columns: 1fr; }
+            .graphql-editor textarea, .graphql-result pre {
+                min-height: 250px;
+                font-size: 12px;
+                padding: 12px;
+            }
+
+            canvas { max-height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div style="display:flex;align-items:center;gap:16px;">
+        <h1>NovaMoney Dashboard</h1>
+        <a href="/" style="color:#8888aa;font-size:13px;padding:4px 10px;border:1px solid #2a2a3e;border-radius:6px;text-decoration:none;">Explorer</a>
+        <a href="https://ide.testnet.novamoney.io/" style="color:#8888aa;font-size:13px;padding:4px 10px;border:1px solid #2a2a3e;border-radius:6px;text-decoration:none;">IDE</a>
+    </div>
+    <div class="status">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Connecting...</span>
+        <span style="margin-left:16px;font-family:monospace" id="blockCounter">#0</span>
+    </div>
+</div>
+
+<div class="tabs">
+    <div class="tab active" data-call="switchTab" data-args="[&quot;overview&quot;]">Overview</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;blocks&quot;]">Blocks</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;oracle&quot;]">Oracle</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;indexer&quot;]">Indexer</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;graphql&quot;]">GraphQL</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;settings&quot;]">Settings</div>
+</div>
+
+<div class="content">
+
+    <!-- ═══ OVERVIEW TAB ═══ -->
+    <div class="tab-content active" id="tab-overview">
+        <div class="cards" id="overviewCards"></div>
+
+        <div class="table-container">
+            <div class="table-header">
+                Recent Blocks
+                <button class="refresh-btn" data-call="loadOverview">Refresh</button>
+            </div>
+            <table>
+                <thead><tr>
+                    <th>Block</th><th>Hash</th><th>Validator</th><th>Txs</th><th>Gas</th><th>Time</th>
+                </tr></thead>
+                <tbody id="overviewBlocks"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══ BLOCKS TAB ═══ -->
+    <div class="tab-content" id="tab-blocks">
+        <div class="form-row">
+            <input type="number" id="blockSearch" placeholder="Block number..." style="width:200px">
+            <button class="run-btn" data-call="searchBlock">Search</button>
+            <button class="refresh-btn" data-call="loadBlocks" style="margin-left:auto">Load Latest</button>
+        </div>
+        <div id="blockDetail" style="display:none;margin-bottom:24px"></div>
+        <div class="table-container">
+            <div class="table-header">All Blocks</div>
+            <table>
+                <thead><tr>
+                    <th>Block</th><th>Hash</th><th>Validator</th><th>Txs</th><th>Gas Used</th><th>Timestamp</th>
+                </tr></thead>
+                <tbody id="blocksTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══ ORACLE TAB ═══ -->
+    <div class="tab-content" id="tab-oracle">
+        <div class="price-cards" id="priceCards"></div>
+
+        <div class="table-container">
+            <div class="table-header">
+                Update Price
+                <button class="refresh-btn" data-call="loadOracle">Refresh Prices</button>
+            </div>
+            <div style="padding:16px">
+                <div class="form-row">
+                    <input type="text" id="oraclePair" placeholder="Pair (e.g. NVM/USD)" value="NVM/USD">
+                    <input type="number" id="oraclePrice" placeholder="Price" step="0.0001">
+                    <input type="text" id="oracleReporter" placeholder="Reporter" value="system">
+                    <button class="run-btn" data-call="updatePrice">Update</button>
+                </div>
+                <div id="oracleResult" style="font-size:12px;color:#888;margin-top:8px"></div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">Price History</div>
+            <table>
+                <thead><tr><th>Pair</th><th>Price</th><th>Source</th><th>Round</th><th>Time</th></tr></thead>
+                <tbody id="priceHistory"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══ INDEXER TAB ═══ -->
+    <div class="tab-content" id="tab-indexer">
+        <div class="cards" id="indexerCards"></div>
+
+        <div class="table-container">
+            <div class="table-header">
+                Deployed Contracts
+                <button class="refresh-btn" data-call="loadIndexer">Refresh</button>
+            </div>
+            <table>
+                <thead><tr><th>Address</th><th>Creator</th><th>Block</th><th>Events</th><th>Txs</th></tr></thead>
+                <tbody id="contractsTable"></tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">Recent ERC-20 Transfers</div>
+            <table>
+                <thead><tr><th>Token</th><th>From</th><th>To</th><th>Block</th></tr></thead>
+                <tbody id="transfersTable"></tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">Recent Events</div>
+            <table>
+                <thead><tr><th>Contract</th><th>Event</th><th>Block</th><th>Tx</th></tr></thead>
+                <tbody id="eventsTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══ GRAPHQL TAB ═══ -->
+    <div class="tab-content" id="tab-graphql">
+        <div style="margin-bottom:12px;display:flex;gap:12px;align-items:center">
+            <button class="run-btn" data-call="runGraphQL">Run Query</button>
+            <select id="graphqlPresets" data-change="loadPreset" style="background:#1a1f3a;border:1px solid #2a2f4a;color:#e0e0e0;padding:6px 10px;border-radius:6px;font-size:13px">
+                <option value="">-- Presets --</option>
+                <option value="network">Network Info</option>
+                <option value="blocks">Latest Blocks</option>
+                <option value="account">Account Balance</option>
+                <option value="combined">Combined Query</option>
+            </select>
+        </div>
+        <div class="graphql-container">
+            <div class="graphql-editor">
+                <div class="table-header">Query</div>
+                <textarea id="graphqlQuery">{
+  network {
+    chainName
+    symbol
+    latestBlock
+    maxSupply
+    blockReward
+    maxValidators
+  }
+  latestBlock {
+    number
+    hash
+    validator
+    transactionCount
+  }
+}</textarea>
+            </div>
+            <div class="graphql-result">
+                <div class="table-header">Result</div>
+                <pre id="graphqlResult">Click "Run Query" to execute...</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SETTINGS TAB ═══ -->
+    <div class="tab-content" id="tab-settings">
+        <div class="config-panel">
+            <h3>API Endpoints</h3>
+            <div class="config-row">
+                <label>JSON-RPC</label>
+                <input type="text" id="rpcUrl" value="">
+            </div>
+            <div class="config-row">
+                <label>REST/GraphQL</label>
+                <input type="text" id="apiUrl" value="">
+            </div>
+            <div class="config-row">
+                <label>Auto-refresh</label>
+                <input type="number" id="refreshInterval" value="5" style="width:80px"> seconds
+            </div>
+            <button class="run-btn" data-call="saveSettings" style="margin-top:12px">Save & Reconnect</button>
+        </div>
+
+        <div class="config-panel">
+            <h3>Connection Status</h3>
+            <div id="connectionStatus" style="font-family:monospace;font-size:13px;line-height:2"></div>
+        </div>
+    </div>
+
+</div>
+
+<script src="/js/dashboard.js"></script>
+
+<script src="/testnet-banner.js" defer></script>
+<script src="/js/actions.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+#!/bin/bash
+# NovaMoney weekly reward claim (R1): withdraws the staking rewards + commission of
+# val1 and val2 into each validator's own account. Nothing is re-delegated (decided
+# 2026-11-08: claim only). Cron: Mondays 05:15 (novamoney-ops).
+#
+#   novamoney-claim-rewards            claim
+#   novamoney-claim-rewards --dry-run  only show what is pending
+
+set -u
+set -o pipefail
+
+EVMOSD=/root/go/bin/evmosd
+LCD=http://127.0.0.1:1317
+NODE=tcp://127.0.0.1:26657
+CHAIN_ID=novamoney_7575757-1
+GAS_PRICES=10anvm             # feemarket base fee is 7 anvm/gas: the fee is ~0.000000000002 NVM
+MIN_CLAIM_ANVM=1000000000000000000   # skip a validator with less than 1 NVM pending
+ALERT=/usr/local/bin/novamoney-alert
+LOG=/var/log/novamoney-claim-rewards.log
+# "home keyname" of each validator operator (keyring-backend test).
+VALIDATORS=(
+    "/root/.novamoney-cosmos validator"
+    "/root/.novamoney-cosmos-val2 val2-operator"
+)
+
+DRY_RUN=false
+[ "${1:-}" = "--dry-run" ] && DRY_RUN=true
+
+exec 9>/run/novamoney-claim-rewards.lock
+flock -n 9 || { echo "another claim is running"; exit 0; }
+
+log() { echo "[$(date '+%Y-%m-%d %H:%M:%S %Z')] claim: $*" | tee -a "$LOG"; }
+
+# Sum of the anvm entries of a DecCoins/Coins JSON array read from stdin (exact, no float).
+sum_anvm() {
+    python3 -c '
+import sys, json
+from decimal import Decimal
+coins = json.load(sys.stdin) or []
+print(int(sum(Decimal(c["amount"]) for c in coins if c.get("denom") == "anvm")))'
+}
+
+nvm() { python3 -c 'import sys; print(f"{int(sys.argv[1]) / 10**18:,.2f}")' "$1"; }
+
+# anvm amounts reach ~10^22, beyond bash's 64-bit arithmetic: do it in Python, on int()
+# only — never eval: these values come from the LCD and this script runs as root (CN-003).
+add() { python3 -c 'import sys; print(int(sys.argv[1]) + int(sys.argv[2]))' "$1" "$2"; }
+sub() { python3 -c 'import sys; print(int(sys.argv[1]) - int(sys.argv[2]))' "$1" "$2"; }
+lt()  { python3 -c 'import sys; print(int(sys.argv[1]) < int(sys.argv[2]))' "$1" "$2"; }
+
+# Wallet balance in anvm; anything that is not plain digits counts as 0.
+balance() {
+    local v
+    v=$(curl -fsS -m 5 "$LCD/cosmos/bank/v1beta1/balances/$1/by_denom?denom=anvm" | jq -r '.balance.amount // "0"')
+    [[ $v =~ ^[0-9]{1,40}$ ]] && echo "$v" || echo 0
+}
+
+SUMMARY=()
+FAILED=false
+for entry in "${VALIDATORS[@]}"; do
+    read -r HOME_DIR KEY <<<"$entry"
+    ACC=$($EVMOSD keys show "$KEY" -a --keyring-backend test --home "$HOME_DIR" 2>>"$LOG") || { log "ERROR key $KEY not found in $HOME_DIR"; FAILED=true; continue; }
+    VALOPER=$($EVMOSD keys show "$KEY" -a --bech val --keyring-backend test --home "$HOME_DIR" 2>>"$LOG")
+
+    REWARDS=$(curl -fsS -m 5 "$LCD/cosmos/distribution/v1beta1/delegators/$ACC/rewards/$VALOPER" | jq -c '.rewards' | sum_anvm) || REWARDS=0
+    COMMISSION=$(curl -fsS -m 5 "$LCD/cosmos/distribution/v1beta1/validators/$VALOPER/commission" | jq -c '.commission.commission' | sum_anvm) || COMMISSION=0
+    PENDING=$(add "$REWARDS" "$COMMISSION")
+    log "$KEY: pending $(nvm "$PENDING") NVM (rewards $(nvm "$REWARDS") + commission $(nvm "$COMMISSION"))"
+
+    if $DRY_RUN; then
+        SUMMARY+=("$KEY $(nvm "$PENDING") pending")
+        continue
+    fi
+    if [ "$(lt "$PENDING" "$MIN_CLAIM_ANVM")" = True ]; then
+        SUMMARY+=("$KEY skipped (<1 NVM)")
+        continue
+    fi
+
+    BEFORE=$(balance "$ACC") || BEFORE=0
+    OUT=$($EVMOSD tx distribution withdraw-rewards "$VALOPER" --commission \
+        --from "$KEY" --keyring-backend test --home "$HOME_DIR" \
+        --chain-id "$CHAIN_ID" --node "$NODE" \
+        --gas auto --gas-adjustment 1.5 --gas-prices "$GAS_PRICES" \
+        -y --output json 2>>"$LOG")
+    CODE=$(jq -r '.code // "?"' <<<"$OUT" 2>/dev/null)
+    HASH=$(jq -r '.txhash // ""' <<<"$OUT" 2>/dev/null)
+    if [ "$CODE" != "0" ] || [ -z "$HASH" ]; then
+        log "ERROR $KEY broadcast failed (code=$CODE): $(jq -r '.raw_log // empty' <<<"$OUT" 2>/dev/null)"
+        FAILED=true
+        continue
+    fi
+
+    # Wait for the tx to land in a block (2-blocks chain time is ~3.4 s).
+    TX_CODE=""
+    for _ in $(seq 1 20); do
+        sleep 3
+        TX_CODE=$($EVMOSD q tx "$HASH" --node "$NODE" --output json 2>/dev/null | jq -r '.code // empty')
+        [ -n "$TX_CODE" ] && break
+    done
+    if [ "$TX_CODE" != "0" ]; then
+        log "ERROR $KEY tx $HASH not confirmed (code=${TX_CODE:-timeout})"
+        FAILED=true
+        continue
+    fi
+
+    AFTER=$(balance "$ACC") || AFTER=$BEFORE
+    GAINED=$(sub "$AFTER" "$BEFORE")
+    log "$KEY: claimed OK, wallet +$(nvm "$GAINED") NVM (tx $HASH)"
+    SUMMARY+=("$KEY +$(nvm "$GAINED") NVM")
+done
+
+if $DRY_RUN; then
+    echo "DRY RUN: ${SUMMARY[*]}"
+elif $FAILED; then
+    $ALERT "WARN Reward claim had errors: ${SUMMARY[*]:-none} -- check $LOG"
+else
+    $ALERT "Rewards claimed: ${SUMMARY[*]}"
+fi

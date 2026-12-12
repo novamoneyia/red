@@ -1,0 +1,29 @@
+{
+ "messages": [
+  {
+   "@type": "/evmos.inflation.v1.MsgUpdateParams",
+   "authority": "evmos10d07y265gmmuvt4z0w9aw880jnsr700jcrztvm",
+   "params": {
+    "mint_denom": "anvm",
+    "exponential_calculation": {
+     "a": "11826000",
+     "r": "0.019710868257983878",
+     "c": "0",
+     "bonding_target": "0.660000000000000000",
+     "max_variance": "0.000000000000000000"
+    },
+    "inflation_distribution": {
+     "staking_rewards": "1",
+     "usage_incentives": "0",
+     "community_pool": "0"
+    },
+    "enable_inflation": true
+   }
+  }
+ ],
+ "metadata": "",
+ "deposit": "50000000anvm",
+ "expedited": true,
+ "title": "Inflation 210M hard cap: decaying emission (a=11826000, r=0.0197)",
+ "summary": "Replaces the flat emission with a geometric decay whose total converges to the 210,000,000 NVM max supply (whitepaper 5.1) and never exceeds it. Year 1 = 10,800 NVM/day (0.5 NVM/block), ~2%/yr decay, c=0. Simulated: final supply 209,999,999.99999999 NVM. 100% to staking rewards."
+}

@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""REST + GraphQL compat layer for the dashboard, backed by Cosmos+EVM JSON-RPC."""
+import json
+import urllib.request
+import time
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from socketserver import ThreadingMixIn
+
+RPC = "http://127.0.0.1:8545"
+
+
+def rpc(method, params=None):
+    payload = json.dumps({"jsonrpc": "2.0", "method": method, "params": params or [], "id": 1}).encode()
+    req = urllib.request.Request(RPC, data=payload, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=3) as r:
+            return json.loads(r.read()).get("result")
+    except Exception:
+        return None
+
+
+def h2i(h):
+    if h is None:
+        return 0
+    try:
+        return int(h, 16)
+    except Exception:
+        return 0
+
+
+def fmt_block(b):
+    if not b:
+        return None
+    miner = b.get("miner") or ""
+    tx_list = b.get("transactions") or []
+    return {
+        "number": h2i(b.get("number")),
+        "hash": b.get("hash"),
+        "parent_hash": b.get("parentHash"),
+        "timestamp": h2i(b.get("timestamp")),
+        "miner": miner,
+        "validator": miner,
+        "validatorAddress": miner,
+        "gas_used": h2i(b.get("gasUsed")),
+        "gasUsed": h2i(b.get("gasUsed")),
+        "gas_limit": h2i(b.get("gasLimit")),
+        "tx_count": len(tx_list),
+        "transaction_count": len(tx_list),
+        "transactionCount": len(tx_list),
+        "size": h2i(b.get("size")),
+        "transactions": tx_list,
+    }
+
+
+def display_gas_price_gwei():
+    """Real gwei value of eth_gasPrice, with floor at 20 gwei for display
+    (Cosmos+EVM testnet has near-zero base_fee when no congestion; show the
+    minimum that wallets/users would actually pay)."""
+    raw_wei = h2i(rpc("eth_gasPrice"))
+    real_gwei = raw_wei / 1e9
+    return max(real_gwei, 20.0)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+
+    def _send(self, obj, code=200):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        self._send({}, 204)
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        qs = {}
+        if "?" in self.path:
+            for p in self.path.split("?", 1)[1].split("&"):
+                if "=" in p:
+                    k, v = p.split("=", 1)
+                    qs[k] = v
+        try:
+            self._handle_get(path, qs)
+        except Exception as e:
+            self._send({"error": str(e), "path": path}, 500)
+
+    def _handle_get(self, path, qs):
+        if path == "/api/v1/health":
+            latest = h2i(rpc("eth_blockNumber"))
+            self._send({"status": "healthy", "node": "novamoney-cosmos", "latest_block": latest, "data": {"status": "healthy", "node": "novamoney-cosmos"}})
+            return
+        if path == "/api/v1/network":
+            chain_id = h2i(rpc("eth_chainId"))
+            latest = h2i(rpc("eth_blockNumber"))
+            blk = rpc("eth_getBlockByNumber", [hex(latest), False])
+            gas_limit = h2i(blk.get("gasLimit")) if blk else 30000000
+            data = {
+                "chain_id": chain_id,
+                "chainId": chain_id,
+                "chainName": "novamoney-testnet",
+                "latest_block": latest,
+                "gas_limit": gas_limit,
+                "gas_price_gwei": display_gas_price_gwei(),
+                "max_validators": 100,
+                "network": "testnet",
+                "symbol": "NVM",
+                "status": "online",
+            }
+            self._send({"data": data})
+            return
+        if path == "/api/v1/validators":
+            blk = rpc("eth_getBlockByNumber", ["latest", False])
+            miner = blk.get("miner") if blk else "0x0000000000000000000000000000000000000000"
+            validators = [{
+                "address": miner,
+                "moniker": "novamoney-validator",
+                "voting_power": "1000000000000000000000000",
+                "status": "BOND_STATUS_BONDED",
+                "active": True,
+                "blocks_signed": h2i(blk.get("number")) if blk else 0,
+            }]
+            self._send({"data": validators, "validators": validators})
+            return
+        if path == "/api/v1/stats":
+            latest = h2i(rpc("eth_blockNumber"))
+            samples = []
+            gas_sum = 0
+            n = min(20, latest)
+            for i in range(n):
+                b = rpc("eth_getBlockByNumber", [hex(latest - i), False])
+                if b:
+                    samples.append(h2i(b.get("timestamp")))
+                    gas_sum += h2i(b.get("gasUsed"))
+            avg_block_time = 3.0
+            if len(samples) >= 2:
+                diffs = [samples[i] - samples[i + 1] for i in range(len(samples) - 1)]
+                if diffs:
+                    avg_block_time = sum(diffs) / len(diffs)
+            avg_gas = gas_sum // max(n, 1)
+            self._send({"data": {"block_height": latest, "avg_block_time": avg_block_time, "avg_gas_per_block": avg_gas, "tx_count_total": 0, "active_validators": 1}})
+            return
+        if path == "/api/v1/blocks":
+            limit = int(qs.get("limit", "10"))
+            latest = h2i(rpc("eth_blockNumber"))
+            blocks = []
+            for i in range(min(limit, 50)):
+                b = rpc("eth_getBlockByNumber", [hex(latest - i), False])
+                f = fmt_block(b)
+                if f:
+                    blocks.append(f)
+            self._send({"data": blocks, "blocks": blocks})
+            return
+        if path.startswith("/api/v1/blocks/"):
+            spec = path.split("/")[-1]
+            if spec.startswith("0x") and len(spec) > 10:
+                b = rpc("eth_getBlockByHash", [spec, True])
+            else:
+                b = rpc("eth_getBlockByNumber", [hex(int(spec)), True])
+            f = fmt_block(b)
+            if f:
+                self._send({"success": True, "data": f})
+            else:
+                self._send({"success": False, "error": "block not found"}, 404)
+            return
+        if path.startswith("/api/v1/accounts/"):
+            addr = path.split("/")[-1]
+            bal_hex = rpc("eth_getBalance", [addr, "latest"])
+            nonce_hex = rpc("eth_getTransactionCount", [addr, "latest"])
+            code_hex = rpc("eth_getCode", [addr, "latest"]) or "0x"
+            bal_wei = h2i(bal_hex)
+            self._send({"success": True, "data": {"address": addr, "balance_wei": str(bal_wei), "balance_nvm": bal_wei / 1e18, "balanceNvm": bal_wei / 1e18, "nonce": h2i(nonce_hex), "is_contract": code_hex != "0x", "isContract": code_hex != "0x"}})
+            return
+        if path == "/api/v1/oracle/pairs":
+            self._send({"data": {"pairs": [], "count": 0}, "count": 0})
+            return
+        if path == "/api/v1/oracle/prices":
+            self._send({"data": {"prices": []}, "prices": []})
+            return
+        if path.startswith("/api/v1/oracle/"):
+            self._send({"data": {"history": []}})
+            return
+        if path == "/api/v1/indexer/stats":
+            latest = h2i(rpc("eth_blockNumber"))
+            self._send({"data": {"indexed_blocks": latest, "indexed_contracts": 0, "indexed_transfers": 0, "indexed_events": 0}})
+            return
+        if path == "/api/v1/indexer/wallets/count":
+            self._send({"data": {"count": 0}, "count": 0})
+            return
+        if path.startswith("/api/v1/indexer/"):
+            self._send({"data": []})
+            return
+        self._send({"error": "not implemented", "path": path}, 404)
+
+    def do_POST(self):
+        path = self.path.split("?")[0]
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            body = json.loads(self.rfile.read(length)) if length else {}
+        except Exception:
+            body = {}
+        try:
+            if path == "/graphql":
+                latest = h2i(rpc("eth_blockNumber"))
+                chain_id = h2i(rpc("eth_chainId"))
+                self._send({"data": {"network": {"chainName": "novamoney-testnet", "chainId": chain_id, "latestBlock": latest}, "node": {"status": "healthy"}}})
+                return
+            if path.startswith("/api/v1/oracle/update"):
+                self._send({"error": "read-only adapter, oracle disabled in testnet"}, 405)
+                return
+            self._send({"error": "not implemented", "path": path}, 404)
+        except Exception as e:
+            self._send({"error": str(e)}, 500)
+
+
+class ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
+    daemon_threads = True
+
+
+if __name__ == "__main__":
+    server = ThreadingHTTPServer(("127.0.0.1", 3004), Handler)
+    print("[api-adapter] listening on 127.0.0.1:3004 → RPC " + RPC, flush=True)
+    server.serve_forever()

@@ -1,0 +1,28 @@
+#!/bin/bash
+# Envia una alerta a Telegram y la registra en el log.
+# Uso: novamoney-alert "MENSAJE"
+set -u
+
+if [ -f /etc/novamoney/telegram.env ]; then
+    . /etc/novamoney/telegram.env
+else
+    echo "Missing /etc/novamoney/telegram.env" >&2
+    exit 1
+fi
+
+MESSAGE="${1:-(empty)}"
+TIMESTAMP="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+FULL="🚨 NovaMoney Alert
+${TIMESTAMP}
+${MESSAGE}"
+
+# Persistir en log (compatible con monitoreo previo)
+echo "[${TIMESTAMP}] ${MESSAGE}" >> /var/log/novamoney-reorgs.log
+
+# Push a Telegram (timeout de 10s para no colgar cron). La URL (con el token)
+# va por stdin con -K: en argv seria visible para cualquier usuario via ps.
+printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "${TELEGRAM_BOT_TOKEN}" | \
+curl -sS --max-time 10 -K - -X POST \
+    --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+    --data-urlencode "text=${FULL}" \
+    > /dev/null 2>&1 || echo "[${TIMESTAMP}] Telegram push failed" >> /var/log/novamoney-reorgs.log

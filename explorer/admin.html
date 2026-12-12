@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaMoney Admin Panel</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0a0e1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        /* ── Login ── */
+
+        /* ── Header ── */
+        .header {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0d1025 100%);
+            border-bottom: 1px solid #2a2f4a;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            font-size: 20px;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header .right { display: flex; align-items: center; gap: 16px; }
+        .header .status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #888; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: pulse 2s infinite; }
+        .status-dot.offline { background: #ef4444; animation: none; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex;
+            background: #111527;
+            border-bottom: 1px solid #2a2f4a;
+            overflow-x: auto;
+        }
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #888;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .tab:hover { color: #ccc; background: #1a1f3a; }
+        .tab.active { color: #f97316; border-bottom-color: #ef4444; background: #1a1f3a; }
+
+        /* ── Content ── */
+        .app.hidden { display: none; }
+        .content { padding: 20px 24px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ── Cards ── */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: #111527;
+            border: 1px solid #2a2f4a;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .card:hover { border-color: #4a4f6a; }
+        .card .label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .card .value {
+            font-size: 26px; font-weight: 700;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card .sub { font-size: 12px; color: #666; margin-top: 4px; }
+        .card.alert { border-color: #ef4444; }
+        .card.ok { border-color: #22c55e; }
+
+        /* ── Tables ── */
+        .table-container {
+            background: #111527;
+            border: 1px solid #2a2f4a;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .table-header {
+            padding: 16px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-bottom: 1px solid #2a2f4a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .table-header .badge-count {
+            background: #ef4444;
+            color: #fff;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left; padding: 10px 16px; font-size: 11px;
+            color: #666; text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid #1a1f3a;
+        }
+        td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid #1a1f3a; }
+        tr:hover { background: #1a1f3a; }
+        .hash { font-family: monospace; font-size: 12px; color: #f97316; }
+        .addr { font-family: monospace; font-size: 12px; color: #ef4444; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .badge.success { background: #052e16; color: #22c55e; }
+        .badge.warning { background: #2e2505; color: #eab308; }
+        .badge.danger { background: #2e0505; color: #ef4444; }
+        .badge.info { background: #0c1e3e; color: #3b82f6; }
+
+        /* ── Whale row highlight ── */
+        .whale-row { background: rgba(239, 68, 68, 0.05); }
+        .whale-row:hover { background: rgba(239, 68, 68, 0.1); }
+
+        /* ── Search/Filter ── */
+        .search-bar {
+            display: flex; gap: 12px; margin-bottom: 20px;
+        }
+        .search-bar input, .search-bar select {
+            padding: 10px 14px;
+            background: #1a1f3a;
+            border: 1px solid #2a2f4a;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 13px;
+            outline: none;
+        }
+        .search-bar input:focus, .search-bar select:focus { border-color: #ef4444; }
+        .search-bar input { flex: 1; }
+        .search-bar button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            border: none; border-radius: 8px; color: #fff;
+            font-size: 13px; cursor: pointer;
+        }
+
+        /* ── Log entries ── */
+        .log-entry {
+            background: #111527;
+            border: 1px solid #2a2f4a;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .log-entry .amount { font-weight: 700; color: #ef4444; font-size: 16px; }
+        .log-entry .time { color: #666; font-size: 12px; }
+        .log-entry .detail { font-size: 13px; }
+        .log-entry .detail span { color: #888; }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .cards { grid-template-columns: 1fr 1fr; }
+            .content { padding: 16px; }
+            th, td { padding: 8px 10px; font-size: 12px; }
+        }
+        /* ── Pager / charts / links ── */
+        .pager { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 12px 16px; font-size: 12px; color: #888; }
+        .pager button { padding: 6px 14px; background: #1a1f3a; border: 1px solid #2a2f4a; border-radius: 6px; color: #e0e0e0; cursor: pointer; }
+        .pager button:disabled { opacity: 0.35; cursor: default; }
+        .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .chart { background: #111527; border: 1px solid #2a2f4a; border-radius: 12px; padding: 16px 20px; }
+        .chart .label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        .chart svg { width: 100%; height: 140px; display: block; }
+        .chart .axis { display: flex; justify-content: space-between; font-size: 11px; color: #555; margin-top: 6px; }
+        a.hash, a.addr { text-decoration: none; }
+        a.hash:hover, a.addr:hover { text-decoration: underline; }
+        .muted { color: #666; font-size: 12px; }
+        .err { text-align: center; color: #ef4444; padding: 24px; }
+    </style>
+</head>
+<body>
+
+<!-- ── App ── -->
+<div class="app" id="app">
+
+<div class="header">
+    <h1>NovaMoney Admin</h1>
+    <div class="right">
+        <div class="status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Connecting...</span>
+            <span id="blockHeight" style="margin-left:8px;color:#f97316;font-weight:600"></span>
+        </div>
+    </div>
+</div>
+
+<div class="tabs">
+    <div class="tab active" data-call="switchTab" data-args="[&quot;overview&quot;,&quot;$this&quot;]">Overview</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;transactions&quot;,&quot;$this&quot;]">Transactions</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;whales&quot;,&quot;$this&quot;]">Whale Alert</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;wallets&quot;,&quot;$this&quot;]">Wallets</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;validators&quot;,&quot;$this&quot;]">Validators</div>
+    <div class="tab" data-call="switchTab" data-args="[&quot;health&quot;,&quot;$this&quot;]">Node Health</div>
+</div>
+
+<div class="content">
+
+<!-- ── Overview Tab ── -->
+<div class="tab-content active" id="tab-overview">
+    <div class="cards" id="overviewCards"></div>
+    <div class="charts" id="overviewCharts"></div>
+    <div class="table-container">
+        <div class="table-header">Recent Blocks</div>
+        <table><thead><tr>
+            <th>Block</th><th>Hash</th><th>Proposer</th><th>Txs</th><th>Gas</th><th>Time</th>
+        </tr></thead><tbody id="overviewBlocks"></tbody></table>
+    </div>
+</div>
+
+<!-- ── Transactions Tab ── -->
+<div class="tab-content" id="tab-transactions">
+    <div class="search-bar">
+        <input type="text" id="txSearch" placeholder="Search by tx hash or block number...">
+        <button data-call="searchTx">Search</button>
+    </div>
+    <div id="txSearchResult"></div>
+    <div class="table-container">
+        <div class="table-header">All Transactions (indexer, EVM + Cosmos) <span id="txTotal" class="badge-count">—</span></div>
+        <table><thead><tr>
+            <th>Tx Hash</th><th>Block</th><th>Age</th><th>Type</th><th>From</th><th>To</th><th>Value (NVM)</th><th>Status</th>
+        </tr></thead><tbody id="txTable"></tbody></table>
+        <div class="pager" id="txPager"></div>
+    </div>
+</div>
+
+<!-- ── Whale Alert Tab ── -->
+<div class="tab-content" id="tab-whales">
+    <div class="cards" style="margin-bottom:20px">
+        <div class="card alert">
+            <div class="label">Whale Threshold</div>
+            <div class="value">20,000</div>
+            <div class="sub">NVM minimum to trigger alert</div>
+        </div>
+        <div class="card">
+            <div class="label">Whale Txs Found</div>
+            <div class="value" id="whaleCount">—</div>
+            <div class="sub">All-time, from the indexer</div>
+        </div>
+        <div class="card">
+            <div class="label">Volume (listed)</div>
+            <div class="value" id="whaleTotal">—</div>
+            <div class="sub">NVM moved in the whale txs shown</div>
+        </div>
+    </div>
+    <div class="table-container">
+        <div class="table-header">Whale Transactions (&ge;20,000 NVM)</div>
+        <div style="padding:16px" id="whaleAlerts"></div>
+        <div class="pager" id="whalePager"></div>
+    </div>
+</div>
+
+<!-- ── Wallets Tab ── -->
+<div class="tab-content" id="tab-wallets">
+    <div class="cards" style="margin-bottom:20px">
+        <div class="card ok">
+            <div class="label">Unique Wallets (All-Time)</div>
+            <div class="value" id="walletUniqueCount">—</div>
+            <div class="sub">Every address that sent, received or signed a tx</div>
+        </div>
+        <div class="card">
+            <div class="label">Active Today</div>
+            <div class="value" id="walletActiveCount">—</div>
+            <div class="sub">Distinct addresses with a tx today (UTC)</div>
+        </div>
+        <div class="card">
+            <div class="label">NVM Held (this page)</div>
+            <div class="value" id="walletTotalNVM">—</div>
+            <div class="sub">Sum of balances in the table below</div>
+        </div>
+        <div class="card">
+            <div class="label">Community Pool</div>
+            <div class="value" id="walletCommunityPool">—</div>
+            <div class="sub">Community tax <span id="walletCommunityTax">—</span> of staking rewards</div>
+        </div>
+    </div>
+    <div class="search-bar">
+        <input type="text" id="walletSearch" placeholder="Enter wallet address (0x...)">
+        <button data-call="lookupWallet">Lookup</button>
+        <button data-call="loadWallets" data-args="[1]">↻ Refresh</button>
+    </div>
+    <div id="walletResult"></div>
+    <div class="table-container">
+        <div class="table-header">Wallets by last activity</div>
+        <table><thead><tr>
+            <th>Address</th><th>Label</th><th>Balance (NVM)</th><th>Txs</th><th>First Seen</th><th>Last Active</th>
+        </tr></thead><tbody id="walletsTable"></tbody></table>
+        <div class="pager" id="walletPager"></div>
+    </div>
+</div>
+
+<!-- ── Validators Tab ── -->
+<div class="tab-content" id="tab-validators">
+    <div class="cards" id="validatorCards"></div>
+    <div class="table-container">
+        <div class="table-header">Validator Details</div>
+        <table><thead><tr>
+            <th>Moniker</th><th>Operator</th><th>Status</th><th>Voting Power</th><th>Stake (NVM)</th><th>Commission</th><th>Uptime</th><th>Missed</th>
+        </tr></thead><tbody id="validatorTable"></tbody></table>
+    </div>
+</div>
+
+<!-- ── Node Health Tab ── -->
+<div class="tab-content" id="tab-health">
+    <div class="cards" id="healthCards"></div>
+    <div class="table-container">
+        <div class="table-header">Supply &amp; Emission (live x/inflation)</div>
+        <table><thead><tr>
+            <th>Metric</th><th>Value</th>
+        </tr></thead><tbody id="supplyTable"></tbody></table>
+    </div>
+</div>
+
+</div>
+</div>
+
+<script src="/js/admin.js"></script>
+
+<script src="/js/actions.js"></script>
+</body>
+</html>

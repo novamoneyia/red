@@ -1,0 +1,47 @@
+name: tests
+
+# Functional gate for the verify-contract backend: starts the stdlib server and
+# runs the security regression suite (address/source validation, 1MB cap,
+# anti-phishing filter, system-contract block, rate limit, GET read-back).
+# Complements security.yml (which only audits dependencies).
+
+on:
+  push:
+    paths:
+      - "explorer/verify-contract.py"
+      - "explorer/tests/**"
+      - "explorer/verified-contracts.json"
+      - ".github/workflows/tests.yml"
+  pull_request:
+    paths:
+      - "explorer/verify-contract.py"
+      - "explorer/tests/**"
+
+permissions:
+  contents: read # least privilege
+
+jobs:
+  verify-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Start verify-contract server
+        working-directory: explorer
+        run: |
+          python verify-contract.py 3002 &
+          echo "SERVER_PID=$!" >> "$GITHUB_ENV"
+          # Wait until the server accepts connections (any HTTP response is enough).
+          for i in $(seq 1 20); do
+            if curl -s -o /dev/null "http://127.0.0.1:3002/"; then break; fi
+            sleep 0.5
+          done
+      - name: Run security regression suite
+        run: python explorer/tests/test_verify_contract.py 3002
+      - name: Stop server
+        if: always()
+        run: kill "${SERVER_PID:-0}" 2>/dev/null || true

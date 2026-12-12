@@ -1,0 +1,3 @@
+# Vendored, hash-pinned third-party files: never rewrite line endings.
+landing/assets/vendor/** -text
+scan/assets/vendor/** -text

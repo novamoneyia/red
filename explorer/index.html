@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaMoney Explorer</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg2: #12121a;
+            --bg3: #1a1a2e;
+            --border: #2a2a3e;
+            --text: #e0e0e0;
+            --text2: #8888aa;
+            --accent: #8b5cf6;
+            --accent2: #a855f7;
+            --green: #2ecc71;
+            --blue: #3498db;
+            --yellow: #f39c12;
+            --mono: 'Courier New', monospace;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        img, canvas { max-width: 100%; }
+        a { color: var(--blue); text-decoration: none; cursor: pointer; }
+        a:hover { text-decoration: underline; }
+
+        /* Header */
+        .header {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            font-size: 20px;
+            color: var(--accent2);
+            font-weight: 700;
+        }
+        .header h1 span { color: var(--text2); font-weight: 400; font-size: 14px; }
+        .search-box {
+            display: flex;
+            gap: 8px;
+        }
+        .search-box input {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 6px;
+            width: 420px;
+            font-size: 13px;
+            font-family: var(--mono);
+        }
+        .search-box input::placeholder { color: var(--text2); }
+        .search-box button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .search-box button:hover { background: var(--accent2); }
+
+        /* Stats bar */
+        .stats {
+            display: flex;
+            gap: 0;
+            padding: 0 24px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+        }
+        .stat {
+            padding: 12px 24px;
+            border-right: 1px solid var(--border);
+            text-align: center;
+        }
+        .stat:last-child { border-right: none; }
+        .stat-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+        .stat-value.green { color: var(--green); }
+        .stat-value.blue { color: var(--blue); }
+        .stat-value.yellow { color: var(--yellow); }
+
+        /* Main content */
+        .container { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+
+        /* Navigation tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+        .tab {
+            padding: 8px 20px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+            color: var(--text2);
+            font-size: 13px;
+        }
+        .tab.active { background: var(--bg3); color: var(--text); border-bottom-color: var(--bg3); }
+
+        /* Cards */
+        .card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .card-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text2);
+        }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left;
+            padding: 10px 16px;
+            font-size: 11px;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg3);
+        }
+        td {
+            padding: 10px 16px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: rgba(255,255,255,0.02); }
+        .mono { font-family: var(--mono); font-size: 12px; }
+        .hash { color: var(--blue); }
+        .addr { color: var(--accent2); }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-success { background: rgba(46,204,113,0.15); color: var(--green); }
+        .badge-fail { background: rgba(231,76,60,0.15); color: var(--accent); }
+
+        /* Detail view */
+        .detail-row {
+            display: flex;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label {
+            width: 180px;
+            flex-shrink: 0;
+            color: var(--text2);
+            font-size: 13px;
+        }
+        .detail-value {
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        /* Views */
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* Loading */
+        .loading { text-align: center; padding: 40px; color: var(--text2); }
+        .dot-pulse { display: inline-block; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        /* ── Mobile Responsive ── */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 12px;
+                padding: 12px 16px;
+                align-items: flex-start;
+            }
+            .header h1 { font-size: 17px; }
+            .header h1 span { font-size: 12px; }
+            .search-box { width: 100%; }
+            .search-box input {
+                width: 100%;
+                flex: 1;
+                font-size: 12px;
+                padding: 8px 10px;
+            }
+            .search-box button {
+                padding: 8px 14px;
+                font-size: 13px;
+            }
+
+            .stats {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                padding: 0;
+            }
+            .stat {
+                padding: 10px 12px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .stat:nth-child(odd) { border-right: 1px solid var(--border); }
+            .stat-label { font-size: 10px; }
+            .stat-value { font-size: 15px; }
+
+            .container { padding: 0 10px; margin: 12px auto; }
+
+            .tabs { flex-wrap: wrap; gap: 2px; }
+            .tab { padding: 6px 12px; font-size: 12px; }
+
+            .card { border-radius: 6px; margin-bottom: 12px; }
+            .card-header { padding: 10px 12px; font-size: 13px; }
+
+            table { display: block; overflow-x: auto; }
+            th { padding: 8px 10px; font-size: 10px; white-space: nowrap; }
+            td { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+            .mono { font-size: 11px; }
+
+            .detail-row { flex-direction: column; gap: 4px; padding: 8px 12px; }
+            .detail-label { width: auto; font-size: 11px; }
+            .detail-value { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="display:flex;align-items:center;gap:16px;">
+            <h1>NovaMoney <span>Block Explorer</span></h1>
+            <a href="dashboard.html" style="color:var(--text2);font-size:13px;padding:4px 10px;border:1px solid var(--border);border-radius:6px;">Dashboard</a>
+            <a href="https://ide.testnet.novamoney.io/" style="color:var(--text2);font-size:13px;padding:4px 10px;border:1px solid var(--border);border-radius:6px;">IDE</a>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by block number, tx hash, or address (0x...)" />
+            <button data-call="handleSearch">Search</button>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-label">Block Height</div>
+            <div class="stat-value green" id="statBlockHeight">-</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Chain ID</div>
+            <div class="stat-value blue" id="statChainId">-</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Gas Price</div>
+            <div class="stat-value yellow" id="statGasPrice">-</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Client</div>
+            <div class="stat-value" id="statClient" style="font-size:13px;">-</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Blocks view -->
+        <div id="viewBlocks" class="view active">
+            <div class="card">
+                <div class="card-header">Latest Blocks</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Block</th>
+                            <th>Hash</th>
+                            <th>Validator</th>
+                            <th>Txs</th>
+                            <th>Gas Used</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="blocksTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Block detail view -->
+        <div id="viewBlockDetail" class="view">
+            <div class="card">
+                <div class="card-header">Block Details</div>
+                <div id="blockDetail"></div>
+            </div>
+            <div class="card" id="blockTxsCard" style="display:none;">
+                <div class="card-header">Transactions</div>
+                <table>
+                    <thead>
+                        <tr><th>Hash</th><th>From</th><th>To</th><th>Value</th><th>Fee</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="blockTxsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tx detail view -->
+        <div id="viewTxDetail" class="view">
+            <div class="card">
+                <div class="card-header">Transaction Details</div>
+                <div id="txDetail"></div>
+            </div>
+            <div class="card" id="txLogsCard" style="display:none;">
+                <div class="card-header">Event Logs</div>
+                <table>
+                    <thead><tr><th>#</th><th>Address</th><th>Topics</th><th>Data</th></tr></thead>
+                    <tbody id="txLogsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Account view -->
+        <div id="viewAccount" class="view">
+            <div class="card">
+                <div class="card-header">Account Details</div>
+                <div id="accountDetail"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/index.js"></script>
+<script src="/testnet-banner.js" defer></script>
+<script src="/js/actions.js"></script>
+</body>
+</html>

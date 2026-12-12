@@ -1,0 +1,21 @@
+#!/bin/bash
+# Alerts when the NovaMoney Scan indexer falls behind the chain (>100 blocks) or its
+# API is down, on 2 consecutive checks; announces recovery. Cron: */10 (novamoney-ops).
+set -u
+STATE=/var/lib/novamoney-indexer-check/fails
+mkdir -p "$(dirname "$STATE")"
+J=$(curl -s -m 5 http://127.0.0.1:3005/api/status || true)
+LAG=$(printf '%s' "$J" | python3 -c 'import sys, json
+try:
+    d = json.load(sys.stdin); print(int(d["chain_height"]) - int(d["indexed_height"]))
+except Exception:
+    print(-1)')
+FAILS=$(cat "$STATE" 2>/dev/null || echo 0)
+if [ "$LAG" -lt 0 ] || [ "$LAG" -gt 100 ]; then
+    FAILS=$((FAILS + 1))
+    echo "$FAILS" > "$STATE"
+    [ "$FAILS" -eq 2 ] && /usr/local/bin/novamoney-alert "WARN scan indexer unhealthy: lag=$LAG blocks (-1 = API down)"
+else
+    [ "$FAILS" -ge 2 ] && /usr/local/bin/novamoney-alert "OK scan indexer recovered (lag=$LAG)"
+    echo 0 > "$STATE"
+fi

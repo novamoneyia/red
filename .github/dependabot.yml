@@ -1,0 +1,21 @@
+version: 2
+# NOTE: the legacy Rust workspace, Dockerfile, GitHub Actions and /tests/e2e
+# were decommissioned (2026-07). Their Dependabot ecosystems were removed here
+# to stop opening PRs against directories that no longer exist. Re-add the
+# relevant blocks if that stack is ever reintroduced.
+updates:
+  # Python faucet deps (eth-account stack — critical: the host signs txs).
+  # This is the only manifest that still exists in the repo.
+  - package-ecosystem: pip
+    directory: /deploy/faucet
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "python"]
+  # Workflow actions are SHA-pinned; this keeps the pins (and their # vX.Y comments) current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "ci"]

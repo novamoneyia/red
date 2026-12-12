@@ -1,0 +1,8 @@
+# Basic-auth brute force on grafana.testnet.novamoney.io and explorer admin.html (CN-013b, 2026-11-22).
+# nginx logs auth failures to the error log, so this jail reads the file (DEFAULT backend is systemd).
+[nginx-http-auth]
+enabled  = true
+backend  = auto
+port     = http,https
+logpath  = /var/log/nginx/error.log
+maxretry = 5

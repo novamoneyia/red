@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""NovaMoney host/service health check (Cosmos). Replaces the June soak-monitor/soak-summary.
+
+Every 5 min (cron, novamoney-ops): alerts via novamoney-alert when a NovaMoney service is down,
+an expected validator is out of the active set (jailed/unbonded), or disk/RAM is critical.
+Chain halt, node lag and AppHash/IAVL errors are novamoney-halt-check's job (every minute).
+
+  novamoney-health-check           check and alert (re-alerts every REPEAT_MIN, announces recovery)
+  novamoney-health-check --daily   one Telegram summary (cron 00:00)
+  DRY_RUN=1                        print instead of sending
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+
+SERVICES = [
+    "novamoney-cosmos", "novamoney-cosmos-val2", "novamoney-cosmos-rpc", "novamoney-rpc-guard",
+    "novamoney-indexer", "novamoney-api-adapter", "novamoney-faucet", "verify-contract",
+    "novamoney-bot", "nginx", "prometheus", "grafana-server", "fail2ban",
+]
+# Consensus addresses expected in the active set. KNOWN_DOWN are only reported in --daily
+# (val3 has been down since 2026-07-18; move it back to EXPECTED when it is revived).
+EXPECTED = {"E3463EAF046F7DD9E57FC7D91220662449D09D48": "val1",
+            "1D82D0255055B84964BD0AC274AC487EA8D3588B": "val2"}
+KNOWN_DOWN = {"3F33E44FA71FC86ED9EE241CDC006ECAEBBBAC33": "val3"}
+COMET = os.environ.get("COMET_URL", "http://127.0.0.1:26657")
+DISK_MAX = float(os.environ.get("DISK_MAX", "85"))
+MEM_MAX = float(os.environ.get("MEM_MAX", "90"))
+REPEAT_MIN = int(os.environ.get("REPEAT_MIN", "60"))
+STATE = os.environ.get("STATE_DIR", "/var/lib/novamoney-health-check")
+DRY = os.environ.get("DRY_RUN") == "1"
+
+
+def alert(msg):
+    if DRY:
+        print("ALERT:", msg)
+    else:
+        subprocess.run(["/usr/local/bin/novamoney-alert", msg], check=False)
+
+
+def get(path, base=COMET):
+    with urllib.request.urlopen(base + path, timeout=10) as r:
+        return json.load(r)["result"]
+
+
+def services_down():
+    out = subprocess.run(["systemctl", "is-active", *SERVICES], capture_output=True, text=True).stdout.split()
+    return [s for s, st in zip(SERVICES, out) if st != "active"]
+
+
+def active_validators():
+    return {v["address"] for v in get("/validators?per_page=100")["validators"]}
+
+
+def disk_pct():
+    u = shutil.disk_usage("/")
+    return round(100 * u.used / u.total, 1)
+
+
+def mem_pct():
+    m = {}
+    with open("/proc/meminfo") as f:
+        for line in f:
+            k, v = line.split(":", 1)
+            m[k] = int(v.split()[0])
+    return round(100 * (m["MemTotal"] - m["MemAvailable"]) / m["MemTotal"], 1)
+
+
+def problems():
+    p = []
+    down = services_down()
+    if down:
+        p.append("services down: " + ", ".join(down))
+    try:
+        act = active_validators()
+        missing = [n for a, n in EXPECTED.items() if a not in act]
+        if missing:
+            p.append("validator out of the active set (jailed/unbonded): " + ", ".join(missing))
+    except Exception as e:
+        p.append(f"cannot read validator set from {COMET}: {e}")
+    d, m = disk_pct(), mem_pct()
+    if d > DISK_MAX:
+        p.append(f"disk at {d}% (> {DISK_MAX:g}%)")
+    if m > MEM_MAX:
+        p.append(f"RAM at {m}% (> {MEM_MAX:g}%)")
+    return p
+
+
+def check():
+    os.makedirs(STATE, exist_ok=True)
+    key_f, last_f = f"{STATE}/key", f"{STATE}/last_alert"
+    prev = open(key_f).read() if os.path.exists(key_f) else ""
+    last = float(open(last_f).read() or 0) if os.path.exists(last_f) else 0
+    p = problems()
+    key = "\n".join(sorted("".join(c for c in x if not c.isdigit()) for x in p))  # kind, not numbers
+    if p:
+        if key != prev or time.time() - last >= REPEAT_MIN * 60:
+            alert("WARN NovaMoney health:\n" + "\n".join(p))
+            open(last_f, "w").write(str(time.time()))
+    elif prev:
+        alert("OK NovaMoney health: services, validators, disk and RAM back to normal")
+    open(key_f, "w").write(key)
+
+
+def daily():
+    st = get("/status")["sync_info"]
+    h = int(st["latest_block_height"])
+    t_now = get(f"/block?height={h}")["block"]["header"]["time"]
+    t_old = get(f"/block?height={h - 1000}")["block"]["header"]["time"]
+    from datetime import datetime
+
+    def ts(s):
+        return datetime.fromisoformat(s[:19] + "+00:00").timestamp()
+    bt = (ts(t_now) - ts(t_old)) / 1000
+    act = active_validators()
+    vals = [f"{n} {'active' if a in act else 'OUT'}" for a, n in {**EXPECTED, **KNOWN_DOWN}.items()]
+    try:
+        idx = json.load(urllib.request.urlopen("http://127.0.0.1:3005/api/status", timeout=10))
+        idx_s = f"indexer lag {idx['chain_height'] - idx['indexed_height']} blocks"
+    except Exception as e:
+        idx_s = f"indexer: {e}"
+    p = problems()
+    alert("NovaMoney daily report\n"
+          f"height #{h}, avg block {bt:.2f}s (last 1000)\n"
+          f"validators: {', '.join(vals)}\n"
+          f"disk {disk_pct()}% | RAM {mem_pct()}% | {idx_s}\n"
+          + ("problems: " + "; ".join(p) if p else "no open problems"))
+
+
+if __name__ == "__main__":
+    daily() if "--daily" in sys.argv else check()

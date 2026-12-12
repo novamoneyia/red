@@ -1,0 +1,88 @@
+#!/bin/bash
+# Weekly disk maintenance for the NovaMoney VPS.
+#
+# - Vacuums journald to retain only 7 days of archived logs.
+# - Deletes rotated logs in /var/log older than 30 days (.gz, .1-.9).
+# - Alerts via Telegram if any single file in /var/log exceeds 1 GB,
+#   if disk usage exceeds 80%, or if free space drops below 5 GB.
+# - Appends a one-line summary to /var/log/novamoney-disk-maintenance.log
+#   so you can review history without paging journald.
+#
+# Cron: weekly, Sunday 03:00 UTC.
+
+set -u
+
+LOG=/var/log/novamoney-disk-maintenance.log
+ALERT=/usr/local/bin/novamoney-alert
+TIMESTAMP="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+
+log_line() {
+    echo "[${TIMESTAMP}] $*" >> "$LOG"
+}
+
+alert() {
+    if [ -x "$ALERT" ]; then
+        "$ALERT" "$1" || true
+    fi
+}
+
+# ─── Capture state before ──────────────────────────────────────────────
+USED_BEFORE_KB=$(df / | awk 'NR==2 {print $3}')
+JOURNAL_BEFORE=$(journalctl --disk-usage 2>/dev/null | grep -oE '[0-9.]+[KMG]' | head -1)
+
+# ─── Vacuum journald to 7 days ─────────────────────────────────────────
+journalctl --vacuum-time=7d >/dev/null 2>&1 || true
+
+# ─── Delete rotated logs older than 30 days ────────────────────────────
+DELETED_COUNT=$(find /var/log -type f \
+    \( -name "*.gz" -o -name "*.1" -o -name "*.2" -o -name "*.3" \
+    -o -name "*.4" -o -name "*.5" -o -name "*.6" -o -name "*.7" \
+    -o -name "*.8" -o -name "*.9" -o -name "*.old" \) \
+    -mtime +30 2>/dev/null | wc -l)
+
+find /var/log -type f \
+    \( -name "*.gz" -o -name "*.1" -o -name "*.2" -o -name "*.3" \
+    -o -name "*.4" -o -name "*.5" -o -name "*.6" -o -name "*.7" \
+    -o -name "*.8" -o -name "*.9" -o -name "*.old" \) \
+    -mtime +30 -delete 2>/dev/null
+
+# ─── Capture state after ───────────────────────────────────────────────
+USED_AFTER_KB=$(df / | awk 'NR==2 {print $3}')
+USED_PCT=$(df / | awk 'NR==2 {print $5}' | tr -d '%')
+AVAIL_GB=$(df -BG / | awk 'NR==2 {print $4}' | tr -d 'G')
+JOURNAL_AFTER=$(journalctl --disk-usage 2>/dev/null | grep -oE '[0-9.]+[KMG]' | head -1)
+RECLAIMED_MB=$(( (USED_BEFORE_KB - USED_AFTER_KB) / 1024 ))
+
+# ─── Find oversize files in /var/log ───────────────────────────────────
+LARGE_FILES=$(find /var/log -type f -size +1G 2>/dev/null)
+if [ -z "$LARGE_FILES" ]; then
+    LARGE_COUNT=0
+else
+    LARGE_COUNT=$(printf '%s\n' "$LARGE_FILES" | wc -l)
+fi
+
+# ─── Persist summary ───────────────────────────────────────────────────
+log_line "vacuum: journald ${JOURNAL_BEFORE} -> ${JOURNAL_AFTER}; rotated deleted: ${DELETED_COUNT}; reclaimed: ${RECLAIMED_MB} MB; disk: ${USED_PCT}% used (${AVAIL_GB}G free)"
+
+# ─── Alert conditions ──────────────────────────────────────────────────
+ALERT_MSG=""
+
+if [ "$USED_PCT" -ge 80 ]; then
+    ALERT_MSG="${ALERT_MSG}Disk usage at ${USED_PCT}% (${AVAIL_GB}G free). "
+fi
+
+if [ "$AVAIL_GB" -lt 5 ]; then
+    ALERT_MSG="${ALERT_MSG}Free space below 5 GB (${AVAIL_GB}G). "
+fi
+
+if [ "$LARGE_COUNT" -gt 0 ]; then
+    LARGE_LIST=$(echo "$LARGE_FILES" | head -3 | xargs -I{} ls -lh {} 2>/dev/null | awk '{print $5, $9}' | tr '\n' ';')
+    ALERT_MSG="${ALERT_MSG}Large files in /var/log (>1G): ${LARGE_LIST}"
+fi
+
+if [ -n "$ALERT_MSG" ]; then
+    alert "Disk maintenance: ${ALERT_MSG}"
+    log_line "ALERT sent: ${ALERT_MSG}"
+fi
+
+exit 0

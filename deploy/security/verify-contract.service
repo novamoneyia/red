@@ -1,0 +1,32 @@
+[Unit]
+Description=NovaMoney Verify Contract Endpoint
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=novamoney
+Group=novamoney
+# Script and data live outside the web root (nginx serves www/explorer).
+# Install: cp explorer/verify-contract.py /usr/local/bin/novamoney-verify-contract
+# Compilers: deploy/security/install-solc.sh (static solc binaries, hash-pinned)
+ExecStart=/usr/bin/python3 /usr/local/bin/novamoney-verify-contract 3002
+Environment=VERIFIED_FILE=/var/lib/novamoney-verify/verified-contracts.json
+Environment=SOLC_DIR=/opt/solc
+Environment=RPC_URL=http://127.0.0.1:8545
+StateDirectory=novamoney-verify
+StateDirectoryMode=0750
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+# Same host as both validators: an overload is killed inside this cgroup, never evmosd (CN-002).
+MemoryMax=1G
+CPUQuota=100%
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

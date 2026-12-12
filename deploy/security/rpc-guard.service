@@ -1,0 +1,23 @@
+[Unit]
+Description=NovaMoney public JSON-RPC guard (batch cap + EVM call slots)
+After=network-online.target novamoney-cosmos.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Install: cp deploy/security/rpc-guard.py /usr/local/bin/novamoney-rpc-guard
+# Upstream = val2 (:8555) since 2026-11-20: val1 was rebuilt by state-sync and has no blocks < 4335000.
+ExecStart=/usr/bin/python3 /usr/local/bin/novamoney-rpc-guard 8547
+Environment=UPSTREAM=http://127.0.0.1:8555
+DynamicUser=true
+Restart=always
+RestartSec=2
+MemoryMax=256M
+CPUQuota=50%
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

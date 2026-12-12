@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seguridad & Transparencia — NovaMoney</title>
+<meta name="description" content="Informe de seguridad de la red NovaMoney: auditoría profunda, remediaciones verificadas y postura de seguridad en producción. Transparencia para la comunidad.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#05070D; --bg2:#0B1426; --bg3:#142B4A; --border:#1c3252;
+    --text:#F5F7FA; --text2:#9aa0bd; --muted:#6b7088;
+    --accent:#F5B82E; --accent2:#FFD966; --cyan:#22d3ee; --green:#34d399;
+    --yellow:#fbbf24; --red:#f87171; --blue:#60a5fa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(10,11,20,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.5px}
+  .logo span{background:linear-gradient(90deg,var(--accent),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .nav-links a{color:var(--text2);margin-left:24px;font-size:14px;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+
+  /* hero */
+  .hero{text-align:center;padding:80px 0 48px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:680px;height:680px;background:radial-gradient(circle,rgba(245,184,46,.18),transparent 65%);pointer-events:none}
+  .badge-top{display:inline-flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:999px;padding:7px 16px;font-size:13px;color:var(--text2);margin-bottom:24px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  .hero h1{font-size:clamp(34px,6vw,56px);font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin-bottom:18px}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent2),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p{color:var(--text2);font-size:18px;max-width:620px;margin:0 auto 14px}
+  .hero .date{font-size:13px;color:var(--text2);opacity:.7}
+
+  /* score band */
+  .scoreband{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:48px 0}
+  .scard{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center}
+  .scard .big{font-size:40px;font-weight:800;line-height:1}
+  .scard .lbl{font-size:13px;color:var(--text2);margin-top:8px}
+  .scard.win{border-color:rgba(52,211,153,.35)}
+  .arrow{font-size:18px;color:var(--text2)}
+  .prev{color:var(--text2);text-decoration:line-through;opacity:.6;font-size:22px;font-weight:700}
+
+  section{padding:48px 0;border-top:1px solid var(--border)}
+  .eyebrow{color:var(--accent2);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+  h2{font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-.8px;margin-bottom:8px}
+  .sub{color:var(--text2);margin-bottom:28px;max-width:640px}
+
+  /* findings table */
+  .tbl{width:100%;border-collapse:collapse;background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .tbl th,.tbl td{padding:14px 16px;text-align:left;font-size:14px;border-bottom:1px solid var(--border)}
+  .tbl th{background:var(--bg3);color:var(--text2);font-weight:600;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl td:first-child{font-family:ui-monospace,monospace;color:var(--text2);white-space:nowrap}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .p-fix{background:rgba(52,211,153,.14);color:var(--green)}
+  .p-open{background:rgba(251,191,36,.14);color:var(--yellow)}
+  .p-high{background:rgba(248,113,113,.14);color:var(--red)}
+  .p-med{background:rgba(251,191,36,.12);color:var(--yellow)}
+  .p-low{background:rgba(96,165,250,.14);color:var(--blue)}
+
+  /* verification grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .vcard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s}
+  .vcard:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .vcard h3{font-size:16px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+  .vcard h3 .ic{font-size:20px}
+  .vcard ul{list-style:none}
+  .vcard li{font-size:14px;color:var(--text2);padding:5px 0 5px 24px;position:relative}
+  .vcard li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+
+  /* strengths */
+  .str{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .scell{background:linear-gradient(160deg,var(--bg2),var(--bg));border:1px solid var(--border);border-radius:14px;padding:22px}
+  .scell .ic{font-size:24px;margin-bottom:10px;display:block}
+  .scell h3{font-size:15px;font-weight:700;margin-bottom:6px}
+  .scell p{font-size:13px;color:var(--text2)}
+
+  .note{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:18px 20px;font-size:14px;color:var(--text2);margin-top:24px}
+  .note strong{color:var(--text)}
+
+  footer{border-top:1px solid var(--border);padding:36px 0;text-align:center;color:var(--text2);font-size:13px}
+  footer a{margin:0 10px}
+  @media(max-width:560px){.nav-links a{margin-left:14px}.hero{padding:56px 0 32px}}
+</style>
+  <link rel="stylesheet" href="assets/nova-theme.css">
+</head>
+<body>
+<canvas id="bg-chain" aria-hidden="true"></canvas>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">Nova<span>Money</span></div>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="https://explorer.testnet.novamoney.io">Explorer</a>
+      <a href="https://ide.testnet.novamoney.io">IDE</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="badge-top"><span class="dot"></span> Sistema auditado · Producción verificada en vivo</div>
+    <h1>Seguridad &amp; <em>Transparencia</em></h1>
+    <p>Creemos que una blockchain debe poder mirarse por dentro. Este es el resultado de una auditoría de seguridad profunda de la red NovaMoney, con cada control verificado contra el sistema real en producción.</p>
+    <div class="date">Actualizado el 9 de julio de 2026 · Metodología OWASP Top 10 / CWE Top 25</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- SCORE -->
+  <div class="scoreband">
+    <div class="scard win">
+      <div class="big" style="color:var(--green)"><span class="prev">54</span> <span class="arrow">→</span> 8</div>
+      <div class="lbl">Índice de riesgo /100 — <b style="color:var(--green)">Riesgo Bajo</b></div>
+    </div>
+    <div class="scard win">
+      <div class="big" style="color:var(--green)">8/8</div>
+      <div class="lbl">Hallazgos prioritarios <b style="color:var(--green)">remediados</b></div>
+    </div>
+    <div class="scard">
+      <div class="big" style="color:var(--green)"><span class="prev" style="font-size:30px">2</span> 0</div>
+      <div class="lbl">Vulnerabilidades Alta o Media abiertas</div>
+    </div>
+    <div class="scard">
+      <div class="big" style="color:var(--cyan)">1.4k</div>
+      <div class="lbl">IPs hostiles bloqueadas automáticamente</div>
+    </div>
+  </div>
+
+  <!-- FINDINGS -->
+  <section style="border-top:none;padding-top:8px">
+    <div class="eyebrow">Hallazgos</div>
+    <h2>Qué encontramos y qué arreglamos</h2>
+    <p class="sub">Auditoría inicial y estado tras la remediación. Los dos hallazgos de mayor impacto fueron eliminados y verificados en producción.</p>
+    <table class="tbl">
+      <thead><tr><th>Área</th><th>Hallazgo</th><th>Severidad</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Acceso SSH</td><td>Login root con contraseña bajo fuerza bruta</td><td><span class="pill p-high">Alta</span></td><td><span class="pill p-fix">✓ Resuelto</span></td></tr>
+        <tr><td>IDE de contratos</td><td>Compilador y librerías sin verificación de integridad</td><td><span class="pill p-high">Alta</span></td><td><span class="pill p-fix">✓ Resuelto</span></td></tr>
+        <tr><td>Backups</td><td>Llaves de validador sin cifrar</td><td><span class="pill p-med">Media</span></td><td><span class="pill p-fix">✓ Resuelto</span></td></tr>
+        <tr><td>Cabeceras web</td><td>Falta de Content-Security-Policy</td><td><span class="pill p-med">Media</span></td><td><span class="pill p-fix">✓ Resuelto</span></td></tr>
+        <tr><td>Gestión de llaves</td><td>Claves de prueba en historial de código</td><td><span class="pill p-med">Media</span></td><td><span class="pill p-fix">✓ Mitigado</span></td></tr>
+        <tr><td>Cadena de suministro</td><td>Releases sin firma criptográfica</td><td><span class="pill p-med">Media</span></td><td><span class="pill p-fix">✓ Resuelto</span></td></tr>
+        <tr><td>Explorer</td><td>Render de campos RPC sin escapar (defensa en profundidad)</td><td><span class="pill p-med">Media</span></td><td><span class="pill p-fix">✓ Resuelto</span></td></tr>
+        <tr><td>Monitoreo</td><td>Panel Grafana con versión divulgada</td><td><span class="pill p-low">Baja</span></td><td><span class="pill p-fix">✓ Resuelto</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- LIVE VERIFICATION -->
+  <section>
+    <div class="eyebrow">Verificación en vivo</div>
+    <h2>Controles confirmados en producción</h2>
+    <p class="sub">No son promesas: cada punto fue comprobado directamente contra el sistema real el 9 de julio de 2026.</p>
+    <div class="grid">
+      <div class="vcard">
+        <h3><span class="ic">🔐</span> Acceso y autenticación</h3>
+        <ul>
+          <li>SSH solo por llave (sin contraseña, sin root password)</li>
+          <li>fail2ban bloqueando IPs hostiles automáticamente</li>
+          <li>Fuerza bruta neutralizada</li>
+        </ul>
+      </div>
+      <div class="vcard">
+        <h3><span class="ic">🧱</span> Red y firewall</h3>
+        <ul>
+          <li>Solo SSH y HTTPS expuestos a internet</li>
+          <li>Servicios internos restringidos a localhost</li>
+          <li>P2P entre validadores filtrado por IP</li>
+        </ul>
+      </div>
+      <div class="vcard">
+        <h3><span class="ic">🌐</span> Superficie web</h3>
+        <ul>
+          <li>TLS 1.2/1.3 con cifrado fuerte</li>
+          <li>CSP, HSTS y cabeceras de seguridad completas</li>
+          <li>Rate-limiting contra abuso</li>
+        </ul>
+      </div>
+      <div class="vcard">
+        <h3><span class="ic">🔌</span> RPC público</h3>
+        <ul>
+          <li>Métodos peligrosos deshabilitados</li>
+          <li>Sin exposición de cuentas ni mempool</li>
+          <li>Solo lectura y envío de transacciones firmadas</li>
+        </ul>
+      </div>
+      <div class="vcard">
+        <h3><span class="ic">💻</span> IDE de contratos</h3>
+        <ul>
+          <li>Compilador y librerías auto-hospedadas</li>
+          <li>Compilador verificado por hash oficial</li>
+          <li>Cero dependencias externas en la ruta de firma</li>
+        </ul>
+      </div>
+      <div class="vcard">
+        <h3><span class="ic">🔑</span> Llaves y backups</h3>
+        <ul>
+          <li>Backups de llaves cifrados con GPG</li>
+          <li>Copia externa fuera del servidor principal</li>
+          <li>Permisos restringidos en todo el almacenamiento</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="scoreband" style="margin-top:28px">
+      <div class="scard"><div class="big" style="color:var(--green);font-size:30px">1,409</div><div class="lbl">Ataques SSH bloqueados por fail2ban</div></div>
+      <div class="scard"><div class="big" style="color:var(--green);font-size:30px">0</div><div class="lbl">Intentos de fuerza bruta exitosos</div></div>
+      <div class="scard"><div class="big" style="color:var(--cyan);font-size:30px">0</div><div class="lbl">Recursos externos en el IDE</div></div>
+      <div class="scard"><div class="big" style="color:var(--accent2);font-size:30px">1.06M+</div><div class="lbl">Bloques finalizados sin forks</div></div>
+    </div>
+  </section>
+
+  <!-- STRENGTHS -->
+  <section>
+    <div class="eyebrow">Fortalezas</div>
+    <h2>Lo que ya estaba bien hecho</h2>
+    <p class="sub">La auditoría también confirmó controles maduros que rara vez se ven en proyectos en esta etapa.</p>
+    <div class="str">
+      <div class="scell"><span class="ic">🛡️</span><h3>Defensa en profundidad</h3><p>El CSP limita la exfiltración y la carga de scripts externos incluso ante un XSS hipotético.</p></div>
+      <div class="scell"><span class="ic">⚙️</span><h3>CI/CD ejemplar</h3><p>Acciones fijadas por hash, permisos mínimos, escaneo de dependencias automatizado.</p></div>
+      <div class="scell"><span class="ic">⚡</span><h3>Tolerancia a fallos probada</h3><p>Pruebas de inyección de fallos en vivo: la red continúa o se detiene de forma segura, sin bifurcarse.</p></div>
+      <div class="scell"><span class="ic">🔒</span><h3>Secretos bien gestionados</h3><p>Sin llaves en líneas de comando; backups cifrados y externalizados.</p></div>
+    </div>
+  </section>
+
+  <!-- POST-QUANTUM -->
+  <section>
+    <div class="eyebrow">Preparación post-cuántica</div>
+    <h2>Qué hacemos hoy y qué todavía no se puede</h2>
+    <p class="sub">Un ordenador cuántico suficientemente grande podría romper las firmas actuales de las cuentas. Todavía no existe, pero lo que se copie cifrado hoy podría abrirse en el futuro. Por eso protegemos ya lo que sí se puede.</p>
+    <div class="str">
+      <div class="scell"><span class="ic">🔐</span><h3>Copias de claves</h3><p>Las copias de seguridad de las claves de validador llevan una capa de cifrado híbrido post-cuántico (ML-KEM-768 + X25519), con la llave secreta fuera del servidor.</p></div>
+      <div class="scell"><span class="ic">🖥️</span><h3>Acceso de administración</h3><p>SSH ya negocia un intercambio de claves híbrido post-cuántico. HTTPS usa certificados ECDSA; el intercambio híbrido llegará con la próxima actualización del sistema.</p></div>
+      <div class="scell"><span class="ic">⛓️</span><h3>Firmas de la cadena</h3><p>Aún no existen firmas post-cuánticas en producción en Cosmos, CometBFT ni Ethereum. La mainnet se planea sobre un software mantenido para poder adoptarlas cuando lleguen.</p></div>
+      <div class="scell"><span class="ic">👛</span><h3>Consejo para usuarios</h3><p>Una dirección que ya ha enviado una transacción tiene su clave pública expuesta en la cadena. Para guardar fondos a largo plazo, usa una dirección nueva que nunca haya firmado y no la reutilices.</p></div>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>Compromiso de transparencia.</strong> Los ocho hallazgos prioritarios de la auditoría están <b style="color:var(--green)">resueltos y verificados en producción</b>. Los riesgos residuales pertenecen a código heredado fuera de producción. El trabajo restante es endurecimiento incremental y descentralización (incorporar validadores independientes) — no corrección de fallos. Seguiremos publicando cada revisión de seguridad aquí.
+  </div>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>NovaMoney — Seguridad &amp; Transparencia · Actualizado el 9 de julio de 2026</p>
+    <p style="margin-top:10px">
+      <a href="index.html">Inicio</a>·
+      <a href="whitepaper.html">Whitepaper</a>·
+      <a href="https://explorer.testnet.novamoney.io">Explorer</a>·
+      <a href="https://t.me/+ikBwq7JXlBpjMTk5">Comunidad</a>
+    </p>
+  </div>
+</footer>
+
+<script src="assets/nova-chain.js" defer></script>
+<script src="/assets/testnet-banner.js" defer></script>
+</body>
+</html>

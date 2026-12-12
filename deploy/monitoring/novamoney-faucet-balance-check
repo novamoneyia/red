@@ -1,0 +1,46 @@
+#!/bin/bash
+# Faucet balance check — alerts via Telegram if balance drops below threshold.
+#
+# Reads /api/stats straight from the local faucet service (not through a public
+# domain), parses it and compares in Python, and fires an alert through the
+# existing novamoney-alert pipeline when the faucet has less than THRESHOLD_NVM left.
+# Never feed the response to bc or bash arithmetic: this runs as root (CN-004).
+#
+# Cron: every 6 hours (00:00, 06:00, 12:00, 18:00).
+
+set -u
+
+THRESHOLD_NVM=500
+CLAIM_NVM=5
+STATS_URL="http://127.0.0.1:3003/api/stats"
+ALERT_BIN="/usr/local/bin/novamoney-alert"
+
+STATS=$(curl -fsS --max-time 10 "$STATS_URL" 2>/dev/null)
+if [ -z "$STATS" ]; then
+    [ -x "$ALERT_BIN" ] && "$ALERT_BIN" "Faucet balance check: API unreachable at $STATS_URL"
+    exit 1
+fi
+
+# Python validates the types and builds the whole message; bash only reads "ok" or the text.
+MSG=$(printf '%s' "$STATS" | python3 -c '
+import sys, json, re
+threshold, claim = float(sys.argv[1]), float(sys.argv[2])
+d = json.load(sys.stdin)
+bal = float(d.get("faucet_balance_nvm") or 0)
+claims = int(d.get("total_claims") or 0)
+addr = str(d.get("faucet_address") or "")
+addr = addr if re.fullmatch(r"0x[0-9a-fA-F]{40}", addr) else "?"
+if bal >= threshold:
+    print("ok")
+else:
+    print(f"Faucet running low: {bal:,.2f} NVM remaining (~{int(bal // claim)} claims left). "
+          f"{claims} claims served so far. Refill to: {addr}")
+' "$THRESHOLD_NVM" "$CLAIM_NVM" 2>/dev/null)
+
+if [ -z "$MSG" ]; then
+    [ -x "$ALERT_BIN" ] && "$ALERT_BIN" "Faucet balance check: invalid API response"
+    exit 1
+fi
+[ "$MSG" != "ok" ] && [ -x "$ALERT_BIN" ] && "$ALERT_BIN" "$MSG"
+
+exit 0

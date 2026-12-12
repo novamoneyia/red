@@ -1,0 +1,65 @@
+{
+ "messages": [
+  {
+   "@type": "/ethermint.evm.v1.MsgUpdateParams",
+   "authority": "evmos10d07y265gmmuvt4z0w9aw880jnsr700jcrztvm",
+   "params": {
+    "evm_denom": "anvm",
+    "extra_eips": [
+     "ethereum_3855"
+    ],
+    "chain_config": {
+     "homestead_block": "0",
+     "dao_fork_block": "0",
+     "dao_fork_support": true,
+     "eip150_block": "0",
+     "eip150_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "eip155_block": "0",
+     "eip158_block": "0",
+     "byzantium_block": "0",
+     "constantinople_block": "0",
+     "petersburg_block": "0",
+     "istanbul_block": "0",
+     "muir_glacier_block": "0",
+     "berlin_block": "0",
+     "london_block": "0",
+     "arrow_glacier_block": "0",
+     "gray_glacier_block": "0",
+     "merge_netsplit_block": "0",
+     "shanghai_block": "0",
+     "cancun_block": "0"
+    },
+    "allow_unprotected_txs": false,
+    "evm_channels": [
+     "channel-10",
+     "channel-31",
+     "channel-83"
+    ],
+    "access_control": {
+     "create": {
+      "access_type": "ACCESS_TYPE_PERMISSIONLESS",
+      "access_control_list": []
+     },
+     "call": {
+      "access_type": "ACCESS_TYPE_PERMISSIONLESS",
+      "access_control_list": []
+     }
+    },
+    "active_static_precompiles": [
+     "0x0000000000000000000000000000000000000100",
+     "0x0000000000000000000000000000000000000400",
+     "0x0000000000000000000000000000000000000800",
+     "0x0000000000000000000000000000000000000801",
+     "0x0000000000000000000000000000000000000803",
+     "0x0000000000000000000000000000000000000804",
+     "0x0000000000000000000000000000000000000805"
+    ]
+   }
+  }
+ ],
+ "metadata": "",
+ "deposit": "50000000anvm",
+ "expedited": true,
+ "title": "EVM: disable the ICS20 precompile (0x...0802)",
+ "summary": "Removes the ICS20 precompile from active_static_precompiles. All other EVM params are unchanged. Cosmos Labs advisory ASA-2026-002 (GHSA-54gx-3cgr-7mfm, critical, ~7M USD lost on Saga) describes incorrect state handling in nested EVM calls through this precompile, and its recommended immediate mitigation is to disable it. NovaMoney runs evmos v20.0.0, which gets no upstream patches, has 0 IBC channels and no use for IBC transfers from the EVM. Takes effect in the block after the proposal passes; no node restart or binary upgrade. Reversible by a new proposal."
+}

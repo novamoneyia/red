@@ -1,0 +1,16 @@
+[Unit]
+Description=NovaMoney API adapter (REST → JSON-RPC compat layer for dashboard)
+After=network-online.target novamoney-cosmos.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/python3 /usr/local/bin/novamoney-api-adapter
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

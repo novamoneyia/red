@@ -1,0 +1,16 @@
+# Top-level dependency manifest for the faucet (source for requirements.txt).
+#
+# The faucet imports only `eth_account`; everything else in requirements.txt is
+# transitive. To regenerate a fully-pinned, hash-locked requirements.txt
+# (CWE-1357 supply-chain hardening, Cyber Neo CN-005):
+#
+#   pip install pip-tools
+#   pip-compile --generate-hashes --output-file requirements.txt requirements.in
+#
+# Then install on the host with:
+#   pip install --require-hashes -r requirements.txt
+#
+# Pin note: bumping eth-account requires re-testing the bytes-form `to` field in
+# send_claim_tx (newer versions reject lowercase string addresses; commit a9f3bcf).
+
+eth-account==0.13.7

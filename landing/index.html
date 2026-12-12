@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaMoney — EVM-Compatible PoS Blockchain</title>
+<link rel="icon" type="image/png" href="images/favicon-32.png">
+<meta name="description" content="NovaMoney (NVM) is a high-performance Layer 1 blockchain built on Cosmos SDK with CometBFT BFT consensus. Full Ethereum compatibility, ~3-second blocks with instant finality, near-zero fees.">
+<style>
+:root {
+    /* ── NovaMoney palette ── */
+    --deep-space: #05070D;
+    --midnight-navy: #0B1426;
+    --cosmic-blue: #142B4A;
+    --nova-gold: #F5B82E;
+    --solar-gold: #FF8C00;
+    --bright-gold: #FFD966;
+    --platinum: #F5F7FA;
+    --gold-grad: linear-gradient(135deg, #FFD966 0%, #F5B82E 35%, #FF8C00 70%, #C96A00 100%);
+
+    /* ── mapped tokens (drive the whole page) ── */
+    --bg: #05070D;
+    --bg2: #0B1426;
+    --bg3: #142B4A;
+    --border: #1c3252;
+    --text: #F5F7FA;
+    --text2: #9fb2cc;
+    --text3: #6b7f9e;
+    --accent: #F5B82E;
+    --accent2: #FF8C00;
+    --accent3: #FFD966;
+    --green: #22c55e;
+    --blue: #4a90d9;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+/* ── Animated blockchain background canvas ── */
+#bg-chain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; display: block; }
+body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(900px 600px at 78% -8%, rgba(255,140,0,0.10) 0%, transparent 60%),
+        radial-gradient(760px 520px at 12% 6%, rgba(245,184,46,0.08) 0%, transparent 62%),
+        linear-gradient(180deg, rgba(5,7,13,0.0) 40%, rgba(5,7,13,0.55) 100%); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent3); }
+.nav { position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(5,7,13,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+.nav-inner { max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.nav-logo-icon { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+.nav-logo-text { font-size: 20px; font-weight: 800; background: linear-gradient(135deg, var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; gap: 22px; align-items: center; margin: 0 20px; }
+.nav-links a { color: var(--text2); font-size: 14px; font-weight: 500; transition: color 0.2s; white-space: nowrap; }
+.nav-links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-cta { background: var(--gold-grad); color: #05070D; padding: 10px 24px; border-radius: 8px; font-weight: 700; font-size: 14px; transition: all 0.2s; box-shadow: 0 4px 16px rgba(245,184,46,0.25); }
+.nav-cta:hover { color: #05070D; box-shadow: 0 6px 22px rgba(255,140,0,0.4); transform: translateY(-1px); }
+.lang-dropdown { position: relative; }
+.lang-dropdown-btn { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+.lang-dropdown-btn:hover { border-color: var(--accent); color: var(--text); }
+.lang-dropdown-menu { display: none; position: absolute; top: calc(100% + 6px); right: 0; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 100; }
+.lang-dropdown.open .lang-dropdown-menu { display: block; }
+.lang-dropdown-menu button { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--text2); padding: 10px 16px; font-size: 13px; cursor: pointer; font-weight: 500; }
+.lang-dropdown-menu button:hover { background: var(--bg3); color: var(--text); }
+.lang-dropdown-menu button.active { color: var(--accent); background: rgba(245,184,46,0.12); }
+.hero { padding: 160px 24px 100px; text-align: center; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%); width: 800px; height: 800px; background: radial-gradient(circle, rgba(245,184,46,0.14) 0%, transparent 70%); pointer-events: none; }
+.hero-badge { display: inline-block; padding: 6px 16px; border: 1px solid rgba(245,184,46,0.35); border-radius: 20px; font-size: 13px; color: var(--accent); margin-bottom: 24px; background: rgba(245,184,46,0.08); }
+.hero h1 { font-size: clamp(36px, 6vw, 72px); font-weight: 800; line-height: 1.1; margin-bottom: 24px; }
+.hero h1 span { background: linear-gradient(135deg, #FFD966 0%, #F5B82E 45%, #FF8C00 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 18px rgba(245,184,46,0.25)); }
+.hero p { font-size: 20px; color: var(--text2); max-width: 640px; margin: 0 auto 40px; }
+.hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.btn-primary { background: var(--gold-grad); color: #05070D; padding: 14px 32px; border-radius: 10px; font-weight: 800; font-size: 16px; transition: all 0.2s; border: none; cursor: pointer; box-shadow: 0 6px 22px rgba(245,184,46,0.28); }
+.btn-primary:hover { transform: translateY(-2px); color: #05070D; box-shadow: 0 10px 30px rgba(255,140,0,0.42); }
+.btn-secondary { background: transparent; color: var(--text); padding: 14px 32px; border-radius: 10px; font-weight: 600; font-size: 16px; border: 1px solid var(--border); transition: all 0.2s; }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.stats-bar { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 40px 24px; }
+.stats-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 32px; text-align: center; }
+.stat-value { font-size: 36px; font-weight: 800; background: linear-gradient(135deg, var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.stat-label { font-size: 13px; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+.section { max-width: 1200px; margin: 0 auto; padding: 100px 24px; }
+.section-tag { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; background: rgba(245,184,46,0.1); color: var(--accent); }
+.section h2 { font-size: 40px; font-weight: 800; margin-bottom: 16px; }
+.section .subtitle { font-size: 18px; color: var(--text2); max-width: 600px; margin-bottom: 48px; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+.feature-card { background: rgba(11,20,38,0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid var(--border); border-radius: 16px; padding: 32px; transition: all 0.3s; }
+.feature-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 34px rgba(245,184,46,0.14); }
+.feature-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 20px; }
+.feature-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+.feature-card p { color: var(--text2); font-size: 15px; }
+.token-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.token-chart { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 40px; }
+.token-bar { height: 24px; border-radius: 12px; margin-bottom: 16px; overflow: hidden; display: flex; }
+.token-bar .mining { background: linear-gradient(90deg, var(--accent2), var(--accent3)); flex: 95.24; }
+.token-bar .genesis { background: var(--green); flex: 4.76; }
+.token-detail { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.token-detail:last-child { border-bottom: none; }
+.token-detail .label { color: var(--text3); }
+.token-detail .value { font-weight: 600; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; counter-reset: step; }
+.step { position: relative; background: rgba(11,20,38,0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid var(--border); border-radius: 16px; padding: 32px; counter-increment: step; }
+.step::before { content: counter(step); position: absolute; top: -16px; left: 24px; width: 32px; height: 32px; background: var(--gold-grad); color: #05070D; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; box-shadow: 0 4px 14px rgba(245,184,46,0.35); }
+.step h3 { font-size: 18px; margin-bottom: 8px; margin-top: 8px; }
+.step p { color: var(--text2); font-size: 14px; }
+.code-block { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 24px; font-family: 'Fira Code', monospace; font-size: 13px; overflow-x: auto; line-height: 1.8; color: var(--text2); margin-top: 24px; }
+.code-block .comment { color: var(--text3); }
+.code-block .cmd { color: var(--green); }
+.code-block .url { color: var(--blue); }
+.config-table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+.config-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.config-table td:last-child { font-family: monospace; color: var(--accent); }
+.config-table tr:hover { background: rgba(245,184,46,0.05); }
+.cta-section { text-align: center; padding: 100px 24px; background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%); }
+.cta-section h2 { font-size: 48px; font-weight: 800; margin-bottom: 16px; }
+.cta-section h2 span { background: linear-gradient(135deg, var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.cta-section p { color: var(--text2); font-size: 18px; margin-bottom: 40px; max-width: 500px; margin-left: auto; margin-right: auto; }
+.cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 48px 24px; }
+.footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 48px; }
+.footer-col h4 { font-size: 14px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+.footer-col a { display: block; color: var(--text3); font-size: 14px; margin-bottom: 8px; }
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom { max-width: 1200px; margin: 32px auto 0; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text3); text-align: center; }
+img, svg, canvas { max-width: 100%; height: auto; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ── Hamburger Menu ── */
+.hamburger {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 1000;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 1.4rem;
+    line-height: 1;
+}
+.mobile-menu {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(7,11,20,0.97);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+    color: var(--text);
+    font-size: 1.2rem;
+    padding: 12px 24px;
+    text-decoration: none;
+}
+.mobile-menu .close-btn {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 1.8rem;
+    color: var(--text);
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+.mobile-menu .lang-btns {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.mobile-menu .lang-btns button {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 8px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.mobile-menu .lang-btns button.active {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* ── Tablet: 768px - 1024px ── */
+/* 11 nav links no longer fit below ~1240px: use the hamburger menu (it has every link + language). */
+@media (max-width: 1240px) {
+    .hamburger { display: block; }
+    .nav-links, .nav-right { display: none !important; }
+}
+
+@media (max-width: 1024px) and (min-width: 769px) {
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero h1 { font-size: clamp(32px, 5vw, 56px); }
+    .hero p { font-size: 18px; }
+    .section h2 { font-size: 32px; }
+    .cta-section h2 { font-size: 36px; }
+}
+
+/* ── Mobile: < 768px ── */
+@media (max-width: 768px) {
+    .hamburger { display: block; }
+    .nav-links { display: none !important; }
+    .nav-right { display: none !important; }
+    .nav-inner { padding: 12px 16px; }
+
+    .hero { padding: 120px 16px 60px; }
+    .hero h1 { font-size: 1.8rem; }
+    .hero p { font-size: 16px; }
+    .hero-actions { flex-direction: column; align-items: stretch; }
+    .hero-actions .btn-primary,
+    .hero-actions .btn-secondary { width: 100%; text-align: center; }
+
+    .stats-bar { padding: 24px 16px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .stat-value { font-size: 28px; }
+    .stat-label { font-size: 11px; }
+
+    .section { padding: 60px 16px; }
+    .section h2 { font-size: 24px; }
+    .section .subtitle { font-size: 15px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .feature-card { padding: 24px; }
+
+    .token-grid { grid-template-columns: 1fr; gap: 24px; }
+    .token-chart { padding: 24px; }
+
+    .steps { grid-template-columns: 1fr; gap: 24px; }
+
+    .code-block { font-size: 12px; padding: 16px; }
+
+    .config-table td { padding: 10px 12px; font-size: 13px; }
+
+    .cta-section { padding: 60px 16px; }
+    .cta-section h2 { font-size: 28px; }
+    .cta-section p { font-size: 16px; }
+    .cta-buttons { flex-direction: column; align-items: stretch; }
+    .cta-buttons .btn-primary,
+    .cta-buttons .btn-secondary { width: 100%; text-align: center; }
+
+    .footer-inner { flex-direction: column; gap: 32px; }
+}
+</style>
+</head>
+<body>
+<canvas id="bg-chain" aria-hidden="true"></canvas>
+
+<div class="hamburger" data-class="add:open" data-target=".mobile-menu">&#9776;</div>
+<div class="mobile-menu">
+    <button class="close-btn" data-class="remove:open" data-parent>&times;</button>
+    <div class="lang-btns">
+        <button data-call="setLang" data-args="[&quot;en&quot;]" data-class="remove:open" data-closest=".mobile-menu" id="mob-en" class="active">EN</button>
+        <button data-call="setLang" data-args="[&quot;es&quot;]" data-class="remove:open" data-closest=".mobile-menu" id="mob-es">ES</button>
+        <button data-call="setLang" data-args="[&quot;pt&quot;]" data-class="remove:open" data-closest=".mobile-menu" id="mob-pt">PT</button>
+    </div>
+    <a href="#features" data-class="remove:open" data-closest=".mobile-menu" data-i18n="nav_features">Features</a>
+    <a href="#tokenomics" data-class="remove:open" data-closest=".mobile-menu">Tokenomics</a>
+    <a href="#developers" data-class="remove:open" data-closest=".mobile-menu" data-i18n="nav_developers">Developers</a>
+    <a href="#connect" data-class="remove:open" data-closest=".mobile-menu" data-i18n="nav_connect">Connect</a>
+    <a href="#investors" data-class="remove:open" data-closest=".mobile-menu" data-i18n="nav_investors">Investors</a>
+    <a href="https://scan.testnet.novamoney.io">Scan</a>
+    <a href="https://faucet.testnet.novamoney.io">Faucet</a>
+    <a href="about.html" data-class="remove:open" data-closest=".mobile-menu" data-i18n="nav_about">About</a>
+    <a href="whitepaper.html" data-class="remove:open" data-closest=".mobile-menu" data-i18n="nav_whitepaper">Whitepaper</a>
+</div>
+
+<nav class="nav">
+<div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+        <img src="images/logo-icon-64.png" alt="" class="nav-logo-icon">
+        <span class="nav-logo-text">NovaMoney</span>
+    </a>
+    <div class="nav-links">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#tokenomics">Tokenomics</a>
+        <a href="#developers" data-i18n="nav_developers">Developers</a>
+        <a href="#connect" data-i18n="nav_connect">Connect</a>
+        <a href="#investors" data-i18n="nav_investors">Investors</a>
+        <a href="https://scan.testnet.novamoney.io">Scan</a>
+        <a href="https://faucet.testnet.novamoney.io">Faucet</a>
+        <a href="about.html" data-i18n="nav_about">About</a>
+        <a href="whitepaper.html">Whitepaper</a>
+    </div>
+    <div class="nav-right">
+        <div class="lang-dropdown" id="langDropdown">
+            <button class="lang-dropdown-btn" data-class="toggle:open" data-target="#langDropdown">
+                <span id="langCurrent">EN</span> &#9662;
+            </button>
+            <div class="lang-dropdown-menu">
+                <button data-call="setLang" data-args="[&quot;en&quot;]" id="langBtnEn">English</button>
+                <button data-call="setLang" data-args="[&quot;es&quot;]" id="langBtnEs">Espanol</button>
+                <button data-call="setLang" data-args="[&quot;pt&quot;]" id="langBtnPt">Portugues</button>
+            </div>
+        </div>
+        <a href="https://github.com/SucrePro/redcripto" class="nav-cta" target="_blank">GitHub</a>
+    </div>
+</div>
+</nav>
+
+<section class="hero">
+    <div class="hero-badge" data-i18n="hero_badge">Layer 1 Blockchain — Powered by Cosmos SDK</div>
+    <h1 data-i18n-html="hero_title">The Future of<br><span>Digital Finance</span></h1>
+    <p data-i18n="hero_desc">NovaMoney is a high-performance EVM-compatible blockchain with instant BFT finality in ~3 seconds, near-zero fees, and full Ethereum tooling support.</p>
+    <div class="hero-actions">
+        <a href="#connect" class="btn-primary" data-i18n="hero_cta1">Connect Wallet</a>
+        <a href="https://scan.testnet.novamoney.io" class="btn-secondary">NovaMoney Scan</a>
+        <a href="https://ide.testnet.novamoney.io" class="btn-secondary">Smart Contract IDE</a>
+        <a href="whitepaper.html" class="btn-secondary" data-i18n="hero_cta2">Read Whitepaper</a>
+    </div>
+</section>
+
+<section class="stats-bar">
+<div class="stats-grid">
+    <div><div class="stat-value">~3.4s</div><div class="stat-label" data-i18n="stat_blocktime">Block Time</div></div>
+    <div><div class="stat-value">$0.001</div><div class="stat-label" data-i18n="stat_fee">Avg Transaction Fee</div></div>
+    <div><div class="stat-value">210M</div><div class="stat-label" data-i18n="stat_supply">Max Supply</div></div>
+    <div><div class="stat-value">100%</div><div class="stat-label" data-i18n="stat_evm">EVM Compatible</div></div>
+    <div><div class="stat-value">PoS</div><div class="stat-label" data-i18n="stat_consensus">Consensus</div></div>
+</div>
+</section>
+
+<section class="section" id="features">
+    <div class="section-tag" data-i18n="feat_tag">Why NovaMoney</div>
+    <h2 data-i18n="feat_title">Built Different</h2>
+    <p class="subtitle" data-i18n="feat_subtitle">Built on the battle-tested Cosmos SDK stack that secures 50+ production blockchains.</p>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(255,140,0,0.15);color:var(--accent2)">&#9889;</div>
+            <h3 data-i18n="f1_title">Instant Finality</h3>
+            <p data-i18n="f1_desc">CometBFT consensus produces a block every ~3 seconds — and once committed, it is final. No confirmations, no reorgs, ever.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(34,197,94,0.15);color:var(--green)">&#9878;</div>
+            <h3 data-i18n="f2_title">Full EVM Compatibility</h3>
+            <p data-i18n="f2_desc">Same Solidity contracts, same MetaMask wallet, same developer tools. If it works on Ethereum, it works on NovaMoney.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(255,217,102,0.15);color:var(--accent3)">&#128274;</div>
+            <h3 data-i18n="f3_title">BFT Security with Real Stake</h3>
+            <p data-i18n="f3_desc">Tendermint BFT consensus with on-chain staking, slashing and jail for faulty validators. Fault tolerance proven with live failure-injection tests.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(59,130,246,0.15);color:var(--blue)">&#128176;</div>
+            <h3 data-i18n="f4_title">Near-Zero Fees</h3>
+            <p data-i18n="f4_desc">Simple transfers cost ~$0.001. Deploy a full ERC-20 token for less than $0.03. DeFi transactions under $0.01.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(234,179,8,0.15);color:#eab308">&#9813;</div>
+            <h3 data-i18n="f5_title">On-Chain Staking</h3>
+            <p data-i18n="f5_desc">Become a validator by staking 32 NVM. Earn block rewards, secure the network, participate in consensus.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(236,72,153,0.15);color:#ec4899">&#128202;</div>
+            <h3 data-i18n="f6_title">2 Public APIs</h3>
+            <p data-i18n="f6_desc">EVM JSON-RPC for wallets and dApps, plus the Cosmos REST API for staking, rewards, supply and governance — both served by every node.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="tokenomics" style="background:var(--bg2);max-width:100%;padding-left:0;padding-right:0">
+<div style="max-width:1200px;margin:0 auto;padding:0 24px">
+    <div class="section-tag" data-i18n="token_tag">Token Economics</div>
+    <h2 data-i18n="token_title">Capped at 210M, On-Chain</p>
+    <div class="token-grid">
+        <div>
+            <div class="token-detail"><span class="label" data-i18n="tk_name">Token Name</span><span class="value">NovaMoney (NVM)</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_supply">Max Supply</span><span class="value">210,000,000 NVM</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_reward">Daily Emission (Year 1)</span><span class="value">10,800 NVM</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_blocktime">Block Time</span><span class="value">~3.4 seconds</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_daily">Genesis Supply</span><span class="value">10,000,000 NVM</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_genesis">Genesis Allocation</span><span class="value">10,000,000 NVM (4.76%)</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_mining">Mining Available</span><span class="value">200,000,000 NVM (95.24%)</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_time">Emission Curve</span><span class="value">-2%/year &rarr; 210M</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_after">Emission Started</span><span class="value" data-i18n="tk_after_val">November 4, 2026</span></div>
+        </div>
+        <div class="token-chart">
+            <h3 style="margin-bottom:24px;font-size:16px" data-i18n="tk_chart_title">Supply Distribution</h3>
+            <div class="token-bar"><div class="mining"></div><div class="genesis"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text3);margin-bottom:32px">
+                <span data-i18n="tk_mining_pct">Future Emission (95.24%)</span>
+                <span>Genesis (4.76%)</span>
+            </div>
+            <h4 style="font-size:14px;margin-bottom:16px;color:var(--text2)" data-i18n="tk_genesis_title">Genesis Breakdown</h4>
+            <div class="token-detail"><span class="label" data-i18n="tk_g_validators">Initial Validators</span><span class="value">2,000,000 NVM</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_g_faucet">Faucet / Distribution</span><span class="value">3,000,000 NVM</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_g_team">Team / Development</span><span class="value">3,000,000 NVM</span></div>
+            <div class="token-detail"><span class="label" data-i18n="tk_g_reserve">Strategic Reserve</span><span class="value">2,000,000 NVM</span></div>
+        </div>
+    </div>
+</div>
+</section>
+
+<section class="section" id="developers">
+    <div class="section-tag" data-i18n="dev_tag">For Developers</div>
+    <h2 data-i18n="dev_title">Start Building in Minutes</h2>
+    <p class="subtitle" data-i18n="dev_subtitle">Everything you know about Ethereum development works here. Zero learning curve.</p>
+    <div class="steps">
+        <div class="step">
+            <h3 data-i18n="step1_title">Add Network</h3>
+            <p data-i18n="step1_desc">Add NovaMoney to MetaMask with one click. Chain ID 7575757, RPC: rpc.testnet.novamoney.io</p>
+        </div>
+        <div class="step">
+            <h3 data-i18n="step2_title">Deploy Contracts</h3>
+            <p data-i18n="step2_desc">Use Hardhat, Foundry, or Remix. Same Solidity, same tools, same workflow.</p>
+        </div>
+        <div class="step">
+            <h3 data-i18n="step3_title">Query APIs</h3>
+            <p data-i18n="step3_desc">JSON-RPC for EVM apps, Cosmos REST for chain data — both built into the node.</p>
+        </div>
+        <div class="step">
+            <h3 data-i18n="step4_title">Go Live</h3>
+            <p data-i18n="step4_desc">Your dApp is live. ~3-second transactions, sub-cent fees, full EVM compatibility.</p>
+        </div>
+    </div>
+    <div class="code-block">
+        <span class="comment">// Connect with ethers.js — identical to Ethereum</span><br>
+        <span class="cmd">const</span> provider = <span class="cmd">new</span> ethers.JsonRpcProvider(<span class="url">'https://rpc.testnet.novamoney.io'</span>);<br>
+        <span class="cmd">const</span> wallet = <span class="cmd">new</span> ethers.Wallet(<span class="url">'your_private_key'</span>, provider);<br><br>
+        <span class="comment">// Send NVM</span><br>
+        <span class="cmd">const</span> tx = <span class="cmd">await</span> wallet.sendTransaction({<br>
+        &nbsp;&nbsp;to: <span class="url">'0xRecipient...'</span>,<br>
+        &nbsp;&nbsp;value: ethers.parseEther(<span class="url">'100.0'</span>)<br>
+        });<br><br>
+        <span class="comment">// Deploy any Solidity contract</span><br>
+        <span class="cmd">const</span> factory = <span class="cmd">new</span> ethers.ContractFactory(abi, bytecode, wallet);<br>
+        <span class="cmd">const</span> contract = <span class="cmd">await</span> factory.deploy();<br>
+        console.log(<span class="url">'Deployed at:'</span>, contract.target);
+    </div>
+</section>
+
+<section class="section" id="connect" style="background:var(--bg2);max-width:100%;padding-left:0;padding-right:0">
+<div style="max-width:1200px;margin:0 auto;padding:0 24px">
+    <div class="section-tag" data-i18n="connect_tag">Get Started</div>
+    <h2 data-i18n="connect_title">Connect to NovaMoney</h2>
+    <p class="subtitle" data-i18n="connect_subtitle">Add the network to MetaMask manually or use the button below.</p>
+    <div class="table-scroll" style="background:var(--bg3);border:1px solid var(--border);border-radius:16px;overflow:hidden;max-width:600px">
+        <table class="config-table">
+            <tr><td style="color:var(--text3)" data-i18n="cfg_name">Network Name</td><td>NovaMoney</td></tr>
+            <tr><td style="color:var(--text3)">RPC URL</td><td>https://rpc.testnet.novamoney.io</td></tr>
+            <tr><td style="color:var(--text3)">Chain ID</td><td>7575757</td></tr>
+            <tr><td style="color:var(--text3)" data-i18n="cfg_symbol">Currency Symbol</td><td>NVM</td></tr>
+            <tr><td style="color:var(--text3)">Block Explorer</td><td>https://scan.testnet.novamoney.io</td></tr>
+        </table>
+    </div>
+    <div style="margin-top:32px;display:flex;gap:16px;flex-wrap:wrap">
+        <button data-call="addNetwork" class="btn-primary" style="cursor:pointer" data-i18n="btn_metamask">Add to MetaMask</button>
+        <a href="https://faucet.testnet.novamoney.io" class="btn-secondary" data-i18n="btn_faucet">Get test NVM (Faucet)</a>
+        <a href="https://scan.testnet.novamoney.io" class="btn-secondary">NovaMoney Scan</a>
+        <a href="https://explorer.testnet.novamoney.io/dashboard.html" class="btn-secondary">Dashboard</a>
+        <a href="https://explorer.testnet.novamoney.io" class="btn-secondary" data-i18n="btn_classic_explorer">Classic Explorer</a>
+        <a href="https://ide.testnet.novamoney.io" class="btn-secondary">Smart Contract IDE</a>
+    </div>
+</div>
+</section>
+
+<section class="section" id="investors">
+    <div class="section-tag" data-i18n="inv_tag">Investors</div>
+    <h2 data-i18n="inv_title">Investor Dossier</h2>
+    <p class="subtitle" data-i18n="inv_subtitle">Technical architecture, tokenomics, roadmap and the private round of the NovaMoney mainnet, in one document.</p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <a href="https://www.novamoney.io/dossier-es.html" class="btn-primary" target="_blank" rel="noopener" data-i18n="inv_btn_es">Dossier (Spanish)</a>
+        <a href="https://www.novamoney.io/dossier-en.html" class="btn-secondary" target="_blank" rel="noopener" data-i18n="inv_btn_en">Dossier (English)</a>
+    </div>
+    <p style="margin-top:20px;font-size:13px;color:var(--text3);max-width:720px" data-i18n="inv_note">This site is the testnet: testnet NVM have no economic value. The dossier describes the planned mainnet and its private round.</p>
+</section>
+
+<section class="cta-section">
+    <h2 data-i18n-html="cta_title">Build on <span>NovaMoney</span></h2>
+    <p data-i18n="cta_desc">Open source. High performance. Full Ethereum compatibility. Ready for the next generation of decentralized applications.</p>
+    <div class="cta-buttons">
+        <a href="https://github.com/SucrePro/redcripto" class="btn-primary" target="_blank" data-i18n="cta_github">View on GitHub</a>
+        <a href="whitepaper.html" class="btn-secondary" data-i18n="cta_wp">Read Whitepaper</a>
+        <a href="api-docs.html" class="btn-secondary" data-i18n="cta_api">API Documentation</a>
+    </div>
+</section>
+
+<footer class="footer">
+<div class="footer-inner">
+    <div class="footer-col">
+        <h4>NovaMoney</h4>
+        <a href="about.html" data-i18n="footer_about">About</a>
+        <a href="whitepaper.html">Whitepaper</a>
+        <a href="api-docs.html" data-i18n="footer_api">API Guide</a>
+        <a href="docs/validator-guide.md" data-i18n="footer_validator">Validator Guide</a>
+        <a href="seguridad.html" data-i18n="footer_audit">Security Audit</a>
+        <a href="#investors" data-i18n="nav_investors">Investors</a>
+    </div>
+    <div class="footer-col">
+        <h4 data-i18n="footer_tools">Tools</h4>
+        <a href="https://scan.testnet.novamoney.io">NovaMoney Scan</a>
+        <a href="https://faucet.testnet.novamoney.io">Faucet</a>
+        <a href="https://explorer.testnet.novamoney.io/dashboard.html">Dashboard</a>
+        <a href="https://explorer.testnet.novamoney.io" data-i18n="btn_classic_explorer">Classic Explorer</a>
+        <a href="https://ide.testnet.novamoney.io">Smart Contract IDE</a>
+        <a href="#connect" data-i18n="footer_connect">Connect Wallet</a>
+    </div>
+    <div class="footer-col">
+        <h4 data-i18n="footer_devs">Developers</h4>
+        <a href="https://github.com/SucrePro/redcripto" target="_blank">GitHub</a>
+        <a href="docs/development.md" data-i18n="footer_devguide">Development Guide</a>
+        <a href="docs/rpc-api.md" data-i18n="footer_rpc">RPC Reference</a>
+    </div>
+    <div class="footer-col">
+        <h4 data-i18n="footer_network">Network</h4>
+        <a>Chain ID: 7575757</a>
+        <a>Symbol: NVM</a>
+        <a>Block Time: ~3.4s</a>
+        <a>Max Supply: 210M</a>
+    </div>
+</div>
+<div class="footer-bottom"><a href="privacy.html" style="color:var(--text3);margin-right:16px" data-i18n="footer_privacy">Privacy Policy</a> &copy; 2026 NovaMoney. Open source under MIT / Apache-2.0 license.</div>
+</footer>
+
+<script src="/js/index.js"></script>
+
+<script src="/js/index-2.js"></script>
+
+<script src="/assets/testnet-banner.js" defer></script>
+<script src="/js/actions.js"></script>
+</body>
+</html>

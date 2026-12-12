@@ -1,0 +1,88 @@
+# Build artifacts
+/target/
+*.exe
+*.pdb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Node (tests/e2e)
+node_modules/
+# package-lock.json is tracked so CI uses `npm ci` with a reproducible tree —
+# remove from .gitignore tracked it explicitly
+
+# Keys - NEVER commit private keys
+*.key
+*.pem
+*.p12
+*.pfx
+validator_key.json
+priv_validator_key.json
+node_key.json
+*.mnemonic
+*mnemonic*
+WALLETS-MNEMONICS*
+id_rsa
+id_ed25519
+
+# Self-hosted IDE vendor libs (solc/monaco/js-sha3) — fetched via explorer/fetch-vendor.sh
+explorer/vendor/
+testnet/node*/
+
+# Development notes (frequently contain pasted keys / addresses)
+chat_desarrollo.md
+*_desarrollo.md
+notes/
+
+# Local test artifacts
+genesis_test.json
+data/
+data2/
+testnet/
+
+# Environment - never commit local secret configs
+.env
+.env.*
+*.env
+deploy/faucet/faucet.env
+
+# Logs
+*.log
+
+# Local tooling and internal working notes (not published)
+.claude/
+CLAUDE.md
+docs/superpowers/
+testsprite_tests/
+docs/AUDIT-2026-05-18.md
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# Internal development artifacts — never deploy/commit (Cyber Neo CN-003)
+chat_desarrollo.*
+chat_*.*
+chattecnico*
+*_testeo.md
+
+# Key material and credential files that must never be committed (Cyber Neo 2026-11-08 CN-016)
+credentials*.json
+service-account*.json
+*.asc
+*.gpg
+rclone.conf
+.npmrc
+.pypirc
+*.db
+*.sqlite
+*.sqlite3

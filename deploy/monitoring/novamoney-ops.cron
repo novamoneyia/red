@@ -1,0 +1,16 @@
+# NovaMoney ops schedule -> /etc/cron.d/novamoney-ops (installed by deploy/monitoring/install.sh).
+# Daily backup of keys/genesis/units + encrypted off-site copy to R2 (04:00 server time).
+0 4 * * * root /usr/local/bin/novamoney-backup
+# Disk maintenance (journald vacuum, old rotated logs), Sundays 03:00.
+0 3 * * 0 root /usr/local/bin/novamoney-disk-maintenance
+# Faucet wallet balance, every 6 h.
+0 */6 * * * root /usr/local/bin/novamoney-faucet-balance-check
+# Scan indexer lag (alerts after 2 bad checks).
+*/10 * * * * root /usr/local/bin/novamoney-indexer-check
+# Weekly staking reward + commission claim for val1/val2 (R1, claim only).
+15 5 * * 1 root /usr/local/bin/novamoney-claim-rewards
+# Chain halt / node lag / AppHash / lost IAVL write (incident 2026-11-20) + healthchecks.io ping.
+* * * * * root /usr/local/bin/novamoney-halt-check
+# Services, validator set, disk, RAM (replaces the June soak-monitor) + daily Telegram report.
+*/5 * * * * root /usr/local/bin/novamoney-health-check
+0 0 * * * root /usr/local/bin/novamoney-health-check --daily

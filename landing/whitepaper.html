@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaMoney Whitepaper v1.0</title>
+<link rel="icon" type="image/png" href="images/favicon-32.png">
+<style>
+:root {
+    --bg: #05070D;
+    --bg2: #0B1426;
+    --bg3: #142B4A;
+    --card: #142B4A;
+    --border: #1c3252;
+    --text: #F5F7FA;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --accent: #F5B82E;
+    --accent2: #FFD966;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --cyan: #06b6d4;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+a { color: var(--accent2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Language Toggle */
+.lang-dropdown {
+    position: fixed;
+    top: 12px;
+    right: 20px;
+    z-index: 200;
+}
+.lang-dropdown-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.lang-dropdown-btn:hover { border-color: var(--accent); color: var(--text); }
+.lang-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 140px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.lang-dropdown.open .lang-dropdown-menu { display: block; }
+.lang-dropdown-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: var(--text2);
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.lang-dropdown-menu button:hover { background: var(--bg3); color: var(--text); }
+.lang-dropdown-menu button.active { color: var(--accent); background: rgba(245,184,46,0.1); }
+
+/* Header */
+.wp-header {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 20px;
+    text-align: center;
+}
+.wp-header h1 {
+    font-size: 3rem;
+    background: linear-gradient(135deg, #F5B82E, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+}
+.wp-header .subtitle {
+    font-size: 1.2rem;
+    color: var(--text2);
+    margin-bottom: 16px;
+}
+.wp-header .version {
+    color: var(--text3);
+    font-size: 0.9rem;
+}
+.wp-header .badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+.badge {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: var(--text2);
+}
+
+/* Navigation */
+.wp-nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+.wp-nav-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+.wp-nav a {
+    color: var(--text3);
+    font-size: 0.82rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+.wp-nav a:hover { color: var(--text); background: var(--bg3); text-decoration: none; }
+
+/* Content */
+.wp-content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+}
+.section {
+    margin-bottom: 56px;
+}
+.section h2 {
+    font-size: 1.8rem;
+    color: var(--accent2);
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+.section h3 {
+    font-size: 1.2rem;
+    color: var(--text);
+    margin: 28px 0 12px;
+}
+.section p {
+    color: var(--text2);
+    margin-bottom: 16px;
+}
+.section ul, .section ol {
+    color: var(--text2);
+    margin: 0 0 16px 24px;
+}
+.section li { margin-bottom: 6px; }
+
+/* Cards */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.9rem;
+}
+th {
+    background: var(--bg3);
+    color: var(--accent2);
+    text-align: left;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    font-weight: 600;
+}
+td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    color: var(--text2);
+}
+tr:hover td { background: rgba(245,184,46,0.05); }
+
+/* Code blocks */
+.code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.85rem;
+    color: #c9d1d9;
+    overflow-x: auto;
+    line-height: 1.5;
+    white-space: pre;
+}
+
+/* Charts */
+.chart-container {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+.chart-title {
+    font-size: 1rem;
+    color: var(--text);
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+canvas { max-width: 100%; }
+
+/* Stats row */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+.stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+.stat-card .value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.stat-card .label {
+    font-size: 0.8rem;
+    color: var(--text3);
+    margin-top: 4px;
+}
+
+/* Architecture diagram */
+.arch-diagram {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+.arch-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+}
+.arch-box .name {
+    font-weight: 600;
+    color: var(--accent2);
+    font-size: 0.9rem;
+}
+.arch-box .desc {
+    font-size: 0.75rem;
+    color: var(--text3);
+    margin-top: 4px;
+}
+.arch-full {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(245,184,46,0.15), rgba(6,182,212,0.15));
+}
+
+/* Timeline / Roadmap */
+.roadmap {
+    position: relative;
+    padding-left: 32px;
+    margin: 20px 0;
+}
+.roadmap::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+}
+.roadmap-item {
+    position: relative;
+    margin-bottom: 28px;
+}
+.roadmap-item::before {
+    content: '';
+    position: absolute;
+    left: -26px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+}
+.roadmap-item.completed::before {
+    background: var(--green);
+    border-color: var(--green);
+}
+.roadmap-item.active::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(245,184,46,0.5);
+}
+.roadmap-item h4 {
+    color: var(--text);
+    font-size: 1rem;
+    margin-bottom: 6px;
+}
+.roadmap-item ul {
+    color: var(--text3);
+    font-size: 0.85rem;
+    margin-left: 16px;
+}
+.tag-done { color: var(--green); font-size: 0.8rem; margin-left: 8px; }
+.tag-progress { color: var(--yellow); font-size: 0.8rem; margin-left: 8px; }
+.tag-future { color: var(--text3); font-size: 0.8rem; margin-left: 8px; }
+
+/* Comparison bar */
+.compare-bar {
+    display: flex;
+    align-items: center;
+    margin: 8px 0;
+    gap: 10px;
+}
+.compare-bar .lbl { width: 100px; font-size: 0.85rem; color: var(--text2); flex-shrink: 0; }
+.compare-bar .bar-bg { flex: 1; height: 24px; background: var(--bg3); border-radius: 6px; overflow: hidden; position: relative; }
+.compare-bar .bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; font-size: 0.75rem; color: #fff; font-weight: 600; }
+.compare-bar .val { width: 80px; text-align: right; font-size: 0.85rem; color: var(--text3); flex-shrink: 0; }
+
+/* Footer */
+.wp-footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 0.85rem;
+}
+.wp-footer a { color: var(--accent2); }
+
+/* Back to top */
+.back-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s;
+    text-decoration: none;
+    z-index: 999;
+}
+.back-top.show { opacity: 1; }
+
+/* Hamburger menu */
+.hamburger {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 1000;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 1.4rem;
+    line-height: 1;
+}
+.mobile-menu {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(7,11,20,0.97);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    overflow-y: auto;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a { color: var(--text); font-size: 1.1rem; padding: 10px 24px; text-decoration: none; }
+.mobile-menu .close-btn { position: absolute; top: 12px; right: 16px; font-size: 1.8rem; color: var(--text); cursor: pointer; background: none; border: none; }
+.mobile-menu .lang-btns { display: flex; gap: 12px; margin-bottom: 16px; }
+.mobile-menu .lang-btns button { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 1rem; font-weight: 600; }
+.mobile-menu .lang-btns button.active { background: var(--accent); color: #fff; }
+
+@media (max-width: 600px) {
+    .wp-header h1 { font-size: 2rem; }
+    .arch-diagram { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+    .hamburger { display: block; }
+    .lang-dropdown { display: none !important; }
+    .wp-nav { display: none; }
+    .wp-header h1 { font-size: 1.8rem; }
+    .wp-header .subtitle { font-size: 0.9rem; }
+    .wp-header { padding: 40px 16px; }
+    .wp-header .badges { gap: 6px; }
+    .badge { font-size: 0.75rem; padding: 4px 10px; }
+    .wp-content { padding: 24px 16px 60px; }
+    .section h2 { font-size: 1.3rem; }
+    .section h3 { font-size: 1rem; }
+    .section p { font-size: 0.9rem; }
+    .stats-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-card .value { font-size: 1.2rem; }
+    .stat-card .label { font-size: 0.7rem; }
+    .arch-diagram { grid-template-columns: 1fr; }
+    .code-block { font-size: 0.75rem; padding: 12px; }
+    table { font-size: 0.8rem; display: block; overflow-x: auto; }
+    th, td { padding: 8px 10px; white-space: nowrap; }
+    .compare-bar { flex-wrap: wrap; }
+    .compare-bar .lbl { width: 80px; font-size: 0.75rem; }
+    .compare-bar .val { width: 60px; font-size: 0.75rem; }
+    .chart-container { padding: 16px; }
+    .chart-title { font-size: 0.85rem; }
+    .card { padding: 16px; }
+    .card h3 { font-size: 0.95rem; }
+    .card p { font-size: 0.85rem; }
+    .roadmap { padding-left: 24px; }
+    .wp-footer { padding: 24px 16px; }
+    canvas { height: 200px !important; }
+}
+</style>
+  <link rel="stylesheet" href="assets/nova-theme.css">
+</head>
+<body>
+<canvas id="bg-chain" aria-hidden="true"></canvas>
+
+<div class="hamburger" data-class="add:open" data-target=".mobile-menu">&#9776;</div>
+<div class="mobile-menu">
+    <button class="close-btn" data-class="remove:open" data-parent>&times;</button>
+    <div class="lang-btns">
+        <button data-call="setLang" data-args="[&quot;en&quot;]" data-class="remove:open" data-closest=".mobile-menu" id="mob-en" class="active">EN</button>
+        <button data-call="setLang" data-args="[&quot;es&quot;]" data-class="remove:open" data-closest=".mobile-menu" id="mob-es">ES</button>
+        <button data-call="setLang" data-args="[&quot;pt&quot;]" data-class="remove:open" data-closest=".mobile-menu" id="mob-pt">PT</button>
+    </div>
+    <a href="index.html" data-class="remove:open" data-closest=".mobile-menu">Home</a>
+    <a href="about.html" data-class="remove:open" data-closest=".mobile-menu">About</a>
+    <a href="api-docs.html" data-class="remove:open" data-closest=".mobile-menu">API Docs</a>
+    <a href="#abstract" data-class="remove:open" data-closest=".mobile-menu">Abstract</a>
+    <a href="#introduction" data-class="remove:open" data-closest=".mobile-menu">Introduction</a>
+    <a href="#design" data-class="remove:open" data-closest=".mobile-menu">Design</a>
+    <a href="#architecture" data-class="remove:open" data-closest=".mobile-menu">Architecture</a>
+    <a href="#consensus" data-class="remove:open" data-closest=".mobile-menu">Consensus</a>
+    <a href="#tokenomics" data-class="remove:open" data-closest=".mobile-menu">Tokenomics</a>
+    <a href="#smart-contracts" data-class="remove:open" data-closest=".mobile-menu">Smart Contracts</a>
+    <a href="#apis" data-class="remove:open" data-closest=".mobile-menu">APIs</a>
+    <a href="#security" data-class="remove:open" data-closest=".mobile-menu">Security</a>
+    <a href="#use-cases" data-class="remove:open" data-closest=".mobile-menu">Use Cases</a>
+    <a href="#roadmap" data-class="remove:open" data-closest=".mobile-menu">Roadmap</a>
+    <a href="#conclusion" data-class="remove:open" data-closest=".mobile-menu">Conclusion</a>
+</div>
+
+<!-- Language Toggle -->
+<div class="lang-dropdown" id="langDropdown">
+    <button class="lang-dropdown-btn" data-class="toggle:open" data-target="#langDropdown">
+        <span id="langCurrent">EN</span> &#9662;
+    </button>
+    <div class="lang-dropdown-menu">
+        <button data-call="setLang" data-args="[&quot;en&quot;]" id="btn-en" class="active">English</button>
+        <button data-call="setLang" data-args="[&quot;es&quot;]" id="btn-es">Espanol</button>
+        <button data-call="setLang" data-args="[&quot;pt&quot;]" id="btn-pt">Portugues</button>
+    </div>
+</div>
+
+<!-- Header -->
+<div class="wp-header">
+    <h1>NovaMoney</h1>
+    <div class="subtitle" data-i18n="subtitle">A High-Performance EVM-Compatible Proof-of-Stake Blockchain</div>
+    <div class="version" data-i18n="version">Whitepaper v2.1 &mdash; November 2026</div>
+    <div class="badges">
+        <span class="badge" data-i18n="badge_rust">Cosmos SDK</span>
+        <span class="badge" data-i18n="badge_evm">EVM Compatible</span>
+        <span class="badge" data-i18n="badge_pos">Proof of Stake</span>
+        <span class="badge" data-i18n="badge_supply">210M Max Supply</span>
+        <span class="badge" data-i18n="badge_blocks">~3s Blocks</span>
+    </div>
+</div>
+
+<!-- Navigation -->
+<nav class="wp-nav">
+    <div class="wp-nav-inner">
+        <a href="#abstract" data-i18n="nav_abstract">Abstract</a>
+        <a href="#introduction" data-i18n="nav_introduction">Introduction</a>
+        <a href="#design" data-i18n="nav_design">Design</a>
+        <a href="#architecture" data-i18n="nav_architecture">Architecture</a>
+        <a href="#consensus" data-i18n="nav_consensus">Consensus</a>
+        <a href="#tokenomics" data-i18n="nav_tokenomics">Tokenomics</a>
+        <a href="#smart-contracts" data-i18n="nav_smart_contracts">Smart Contracts</a>
+        <a href="#apis" data-i18n="nav_apis">APIs</a>
+        <a href="#security" data-i18n="nav_security">Security</a>
+        <a href="#use-cases" data-i18n="nav_use_cases">Use Cases</a>
+        <a href="#roadmap" data-i18n="nav_roadmap">Roadmap</a>
+        <a href="#conclusion" data-i18n="nav_conclusion">Conclusion</a>
+    </div>
+</nav>
+
+<div class="wp-content">
+
+<!-- Key Stats -->
+<div class="stats-row">
+    <div class="stat-card"><div class="value">210M</div><div class="label" data-i18n="stat_max_supply">Max Supply (NVM)</div></div>
+    <div class="stat-card"><div class="value">~3s</div><div class="label" data-i18n="stat_block_time">Block Time</div></div>
+    <div class="stat-card"><div class="value">~$0.001</div><div class="label" data-i18n="stat_avg_tx">Avg TX Cost</div></div>
+    <div class="stat-card"><div class="value">209</div><div class="label" data-i18n="stat_rust_crates">Peak TPS (measured)</div></div>
+    <div class="stat-card"><div class="value">10,800</div><div class="label" data-i18n="stat_emission">NVM/day Emission (Year 1)</div></div>
+</div>
+
+<!-- Abstract -->
+<div class="section" id="abstract">
+    <h2 data-i18n="sec_abstract">Abstract</h2>
+    <p data-i18n="abstract_p1">NovaMoney is a Layer 1 blockchain designed for speed, low cost, and full compatibility with the Ethereum ecosystem. Built on Cosmos SDK with CometBFT &mdash; the BFT consensus stack that secures more than 50 production chains &mdash; and the go-ethereum EVM, NovaMoney offers instant finality in ~3 seconds, negligible transaction fees, and seamless integration with existing Ethereum tooling &mdash; MetaMask, Solidity, Hardhat, ethers.js, and thousands of deployed smart contracts.</p>
+    <p data-i18n="abstract_p2">With a hard maximum supply of 210,000,000 NVM enforced on-chain by a decaying emission curve &mdash; 10,800 NVM per day in the first year, decreasing ~2% per year and converging to the cap without ever exceeding it &mdash; NovaMoney provides a predictable monetary policy that rewards long-term participation while maintaining network security through Proof of Stake consensus.</p>
+    <p data-i18n="abstract_p3">NovaMoney is purpose-built for real-world asset tokenization (RWA), decentralized finance (DeFi), and enterprise applications that demand Ethereum compatibility without Ethereum costs.</p>
+</div>
+
+<!-- Introduction -->
+<div class="section" id="introduction">
+    <h2 data-i18n="sec_introduction">1. Introduction</h2>
+    <h3 data-i18n="intro_problem">The Problem</h3>
+    <p data-i18n="intro_problem_p1">The blockchain industry faces a persistent trilemma: decentralization, security, and scalability. Ethereum, the dominant smart contract platform, achieves strong decentralization and security but suffers from high transaction costs ($5&ndash;50+ per transaction) and 12-second block times that limit its applicability for everyday use cases.</p>
+    <p data-i18n="intro_problem_p2">Alternative Layer 1 chains have emerged &mdash; BSC, Avalanche, Solana &mdash; each making different trade-offs. However, most either sacrifice decentralization for speed, use proprietary virtual machines that fragment the developer ecosystem, or carry the technical debt of rapid development without rigorous engineering.</p>
+
+    <h3 data-i18n="intro_solution">The Solution</h3>
+    <p data-i18n="intro_solution_p1">NovaMoney takes a different approach: <strong>build on the most battle-tested infrastructure in the industry and get the fundamentals right.</strong></p>
+    <p data-i18n="intro_solution_p2">Rather than reinventing consensus from scratch, NovaMoney combines Cosmos SDK and CometBFT &mdash; the framework and BFT engine behind Cosmos Hub, Osmosis, dYdX and dozens more &mdash; with the go-ethereum EVM, delivering full Ethereum compatibility on top of proven Byzantine fault-tolerant consensus.</p>
+
+    <!-- Comparison Chart -->
+    <div class="chart-container">
+        <div class="chart-title" data-i18n="chart_tx_cost">Transaction Cost Comparison</div>
+        <div class="compare-bar">
+            <span class="lbl">Ethereum</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#ef4444,#dc2626)">$5 - $50+</div></div>
+            <span class="val" data-i18n="cost_expensive">Expensive</span>
+        </div>
+        <div class="compare-bar">
+            <span class="lbl">BSC</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:20%;background:linear-gradient(90deg,#eab308,#ca8a04)">$0.10</div></div>
+            <span class="val" data-i18n="cost_moderate">Moderate</span>
+        </div>
+        <div class="compare-bar">
+            <span class="lbl">Avalanche</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:15%;background:linear-gradient(90deg,#e11d48,#be123c)">$0.05</div></div>
+            <span class="val" data-i18n="cost_low">Low</span>
+        </div>
+        <div class="compare-bar">
+            <span class="lbl">Solana</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:5%;background:linear-gradient(90deg,#06b6d4,#0891b2)">$0.003</div></div>
+            <span class="val" data-i18n="cost_very_low">Very Low</span>
+        </div>
+        <div class="compare-bar">
+            <span class="lbl">NovaMoney</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:3%;background:linear-gradient(90deg,#F5B82E,#C96A00)">$0.001</div></div>
+            <span class="val" data-i18n="cost_near_zero">Near Zero</span>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-title" data-i18n="chart_block_time">Block Time Comparison</div>
+        <div class="compare-bar">
+            <span class="lbl">Bitcoin</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#f97316,#ea580c)">600s</div></div>
+            <span class="val">10 min</span>
+        </div>
+        <div class="compare-bar">
+            <span class="lbl">Ethereum</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:10%;background:linear-gradient(90deg,#3b82f6,#2563eb)">12s</div></div>
+            <span class="val">12 sec</span>
+        </div>
+        <div class="compare-bar">
+            <span class="lbl">BSC</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:5%;background:linear-gradient(90deg,#eab308,#ca8a04)">3s</div></div>
+            <span class="val">3 sec</span>
+        </div>
+        <div class="compare-bar">
+            <span class="lbl">NovaMoney</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:3.3%;background:linear-gradient(90deg,#F5B82E,#C96A00)">4s</div></div>
+            <span class="val">4 sec</span>
+        </div>
+        <div class="compare-bar">
+            <span class="lbl">Solana</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:1.3%;background:linear-gradient(90deg,#06b6d4,#0891b2)">0.4s</div></div>
+            <span class="val">400 ms</span>
+        </div>
+    </div>
+</div>
+
+<!-- Design Philosophy -->
+<div class="section" id="design">
+    <h2 data-i18n="sec_design">2. Design Philosophy</h2>
+    <div class="stats-row">
+        <div class="card">
+            <h3 style="color:var(--accent2);margin-top:0" data-i18n="design_compat">Ethereum Compatibility First</h3>
+            <p data-i18n="design_compat_p">Every design decision prioritizes compatibility with the Ethereum ecosystem. Same RLP encoding, same transaction format (EIP-155, EIP-1559, EIP-2718), same JSON-RPC API, same EVM opcodes. A developer who knows Ethereum already knows NovaMoney.</p>
+        </div>
+        <div class="card">
+            <h3 style="color:var(--cyan);margin-top:0" data-i18n="design_simple">Simplicity Over Complexity</h3>
+            <p data-i18n="design_simple_p">A modular Cosmos SDK application: each capability &mdash; staking, slashing, EVM, fee market &mdash; is an isolated, audited module. The entire node ships as a single binary. Simplicity reduces attack surface and accelerates auditing.</p>
+        </div>
+    </div>
+    <div class="stats-row">
+        <div class="card">
+            <h3 style="color:var(--green);margin-top:0" data-i18n="design_perf">Performance Through Engineering</h3>
+            <p data-i18n="design_perf_p">NovaMoney uses the go-ethereum EVM for execution, CometBFT for consensus and networking, and an IAVL Merkle store with snapshots and state-sync. Every component is production-grade and battle-tested.</p>
+        </div>
+        <div class="card">
+            <h3 style="color:var(--yellow);margin-top:0" data-i18n="design_econ">Sustainable Economics</h3>
+            <p data-i18n="design_econ_p">Designed for the long term. No pre-mines beyond a transparent 10M genesis, no inflationary surprises: since November 2026 the on-chain inflation module emits a fixed, decaying schedule approved by governance and mathematically bounded by the 210M cap. Simple, transparent rules.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Architecture -->
+<div class="section" id="architecture">
+    <h2 data-i18n="sec_architecture">3. Technical Architecture</h2>
+    <h3 data-i18n="arch_overview">3.1 System Overview</h3>
+    <div class="arch-diagram">
+        <div class="arch-box"><div class="name">Crypto</div><div class="desc" data-i18n="arch_crypto_desc">secp256k1, keccak256, signing</div></div>
+        <div class="arch-box"><div class="name">Core</div><div class="desc" data-i18n="arch_core_desc">blocks, txs, accounts</div></div>
+        <div class="arch-box"><div class="name">Storage</div><div class="desc" data-i18n="arch_storage_desc">IAVL store, snapshots, pruning</div></div>
+        <div class="arch-box"><div class="name">VM</div><div class="desc" data-i18n="arch_vm_desc">go-ethereum EVM, EIP-1559</div></div>
+        <div class="arch-box"><div class="name" data-i18n="arch_consensus_name">Consensus</div><div class="desc" data-i18n="arch_consensus_desc">CometBFT, staking, slashing</div></div>
+        <div class="arch-box"><div class="name" data-i18n="arch_network_name">Network</div><div class="desc" data-i18n="arch_network_desc">CometBFT P2P, gossip, PEX</div></div>
+        <div class="arch-box arch-full"><div class="name" data-i18n="arch_rpc_name">RPC Layer</div><div class="desc" data-i18n="arch_rpc_desc">JSON-RPC (EVM) | CometBFT RPC | gRPC | REST (Cosmos)</div></div>
+    </div>
+
+    <h3 data-i18n="arch_crate">3.2 Module Architecture</h3>
+    <table>
+        <tr><th data-i18n="th_component">Component</th><th data-i18n="th_responsibility">Responsibility</th><th data-i18n="th_dependencies">Technology</th></tr>
+        <tr><td>CometBFT</td><td data-i18n="crate_crypto_resp">BFT consensus: block production, instant finality, P2P gossip</td><td>CometBFT</td></tr>
+        <tr><td>Cosmos SDK</td><td data-i18n="crate_core_resp">Accounts, bank, staking, slashing, distribution, governance</td><td>Cosmos SDK</td></tr>
+        <tr><td>State store</td><td data-i18n="crate_storage_resp">Persistent state, IAVL Merkle tree, snapshots, state-sync</td><td>IAVL + LevelDB</td></tr>
+        <tr><td>EVM module</td><td data-i18n="crate_vm_resp">EVM execution, gas metering, full opcode compatibility</td><td>go-ethereum</td></tr>
+        <tr><td>Fee market</td><td data-i18n="crate_consensus_resp">EIP-1559 dynamic base fee market</td><td>&mdash;</td></tr>
+        <tr><td>JSON-RPC</td><td data-i18n="crate_network_resp">Ethereum JSON-RPC layer for MetaMask, ethers.js, Hardhat</td><td>&mdash;</td></tr>
+    </table>
+
+    <h3 data-i18n="arch_tx_lifecycle">3.3 Transaction Lifecycle</h3>
+    <div class="code-block" data-i18n="tx_lifecycle_code">1. User signs transaction (MetaMask / ethers.js)
+         |
+2. eth_sendRawTransaction -> JSON-RPC layer -> wrapped as Cosmos tx
+         |
+3. CheckTx validation: nonce (strict order per sender), balance, gas, chain ID
+         |
+4. Mempool, nonce-ordered per sender
+         |
+5. Gossip to peers via CometBFT P2P
+         |
+6. Block proposer includes txs from mempool
+         |
+7. EVM execution (go-ethereum): state transitions, contract calls
+         |
+8. 2/3+ of bonded stake precommits -> block committed
+         |
+9. Committed = FINAL. No confirmations, no reorgs
+         |
+10. Receipts and logs available via eth_getTransactionReceipt</div>
+
+    <h3 data-i18n="arch_state">3.4 State Management</h3>
+    <p data-i18n="arch_state_p1">NovaMoney persists state in a <strong>Merkle-ized IAVL store</strong> whose root hash every validator must agree on, while the EVM layer exposes the standard Ethereum roots:</p>
+    <ul>
+        <li data-i18n="arch_state_li1"><strong>State Root</strong> &mdash; hash of all account balances, nonces, and storage</li>
+        <li data-i18n="arch_state_li2"><strong>Transactions Root</strong> &mdash; hash of all transactions in the block</li>
+        <li data-i18n="arch_state_li3"><strong>Receipts Root</strong> &mdash; hash of all execution receipts (logs, gas used, status)</li>
+    </ul>
+    <p data-i18n="arch_state_p2">State is persisted in LevelDB with periodic snapshots. New nodes join in minutes via state-sync &mdash; downloading a verified snapshot instead of replaying the whole chain.</p>
+</div>
+
+<!-- Consensus -->
+<div class="section" id="consensus">
+    <h2 data-i18n="sec_consensus">4. Consensus Mechanism</h2>
+    <h3 data-i18n="cons_pos">4.1 Proof of Stake</h3>
+    <p data-i18n="cons_pos_p">Validators secure the network by bonding NVM through the on-chain staking module; delegators can stake to existing validators and share their rewards. Proof of Stake eliminates the energy waste of Proof of Work and aligns validator incentives with network health.</p>
+
+    <h3 data-i18n="cons_selection">4.2 Validator Selection</h3>
+    <p data-i18n="cons_selection_p">CometBFT selects block proposers in a deterministic rotation weighted by bonded stake. If a proposer misses its turn, consensus simply moves to the next round and another validator proposes &mdash; the chain never stalls waiting for a single node.</p>
+
+    <h3 data-i18n="cons_finality">4.3 Instant BFT Finality</h3>
+    <p data-i18n="cons_finality_p">A block is <strong>final</strong> the moment validators representing more than 2/3 of the bonded stake precommit it &mdash; every ~3 seconds. There are no confirmations to wait for and no reorganizations, ever. This was verified on the live network with fault-injection tests: with 2/3 of stake online the chain produces at full rate; below that threshold it halts safely instead of forking, and resumes within seconds once quorum returns.</p>
+
+    <h3 data-i18n="cons_fork">4.4 Fork Choice: Not Needed</h3>
+    <p data-i18n="cons_fork_p">CometBFT commits exactly one block per height &mdash; there are no competing chain tips, no uncle blocks and no fork-choice rule. Fork resolution is structurally impossible by design, not a recovery mechanism.</p>
+
+    <h3 data-i18n="cons_slashing">4.5 Slashing</h3>
+    <table>
+        <tr><th data-i18n="th_offense">Offense</th><th data-i18n="th_penalty">Penalty</th><th data-i18n="th_detection">Detection</th></tr>
+        <tr><td data-i18n="slash_double">Double signing</td><td data-i18n="slash_double_pen">Stake slashed + permanent tombstone</td><td data-i18n="slash_double_det">Two signatures for the same height</td></tr>
+        <tr><td data-i18n="slash_inactive">Downtime</td><td data-i18n="slash_inactive_pen">~1% slash + temporary jail</td><td data-i18n="slash_inactive_det">Missing too many blocks in a sliding window</td></tr>
+    </table>
+
+    <h3 data-i18n="cons_staking">4.6 On-Chain Staking</h3>
+    <p data-i18n="cons_staking_p">Staking is managed by the Cosmos SDK staking module. Anyone can create a validator or delegate NVM to an existing one; the active set is formed by the top validators by bonded stake. Validators that misbehave are jailed automatically and can rejoin after the jail period with an unjail transaction.</p>
+</div>
+
+<!-- Tokenomics -->
+<div class="section" id="tokenomics">
+    <h2 data-i18n="sec_tokenomics">5. Tokenomics</h2>
+
+    <h3 data-i18n="token_supply">5.1 Supply Parameters</h3>
+    <div class="stats-row">
+        <div class="stat-card"><div class="value">210M</div><div class="label" data-i18n="token_max_supply">Max Supply</div></div>
+        <div class="stat-card"><div class="value">10M</div><div class="label" data-i18n="token_block_reward">Genesis Supply</div></div>
+        <div class="stat-card"><div class="value">10,800</div><div class="label" data-i18n="token_daily_emission">NVM/day Emission (Year 1)</div></div>
+        <div class="stat-card"><div class="value">2%</div><div class="label" data-i18n="token_annual_emission">Community Tax on Rewards</div></div>
+    </div>
+
+    <h3 data-i18n="token_genesis">5.2 Genesis Distribution</h3>
+    <div class="chart-container">
+        <div class="chart-title" data-i18n="chart_genesis">Genesis Allocation (10,000,000 NVM &mdash; 4.76% of Max Supply)</div>
+        <canvas id="genesisChart" height="280"></canvas>
+    </div>
+    <table>
+        <tr><th data-i18n="th_allocation">Allocation</th><th data-i18n="th_amount">Amount</th><th data-i18n="th_pct_max">% of Max</th><th data-i18n="th_purpose">Purpose</th></tr>
+        <tr><td data-i18n="alloc_staking">Initial Validators</td><td>2,000,000 NVM</td><td>0.95%</td><td data-i18n="alloc_staking_purp">Bonded stake securing the network</td></tr>
+        <tr><td data-i18n="alloc_faucet">Faucet / Distribution</td><td>3,000,000 NVM</td><td>1.43%</td><td data-i18n="alloc_faucet_purp">User onboarding, airdrops</td></tr>
+        <tr><td data-i18n="alloc_team">Team / Development</td><td>3,000,000 NVM</td><td>1.43%</td><td data-i18n="alloc_team_purp">Fund ongoing development</td></tr>
+        <tr><td data-i18n="alloc_reserve">Strategic Reserve</td><td>2,000,000 NVM</td><td>0.95%</td><td data-i18n="alloc_reserve_purp">Partnerships, listings</td></tr>
+        <tr style="font-weight:600"><td data-i18n="alloc_total">Total Genesis</td><td>10,000,000 NVM</td><td>4.76%</td><td></td></tr>
+        <tr style="color:var(--green)"><td data-i18n="alloc_mining">Validator Rewards (Emission)</td><td>200,000,000 NVM</td><td>95.24%</td><td data-i18n="alloc_mining_purp">Minted progressively by the on-chain inflation module since Nov 4, 2026</td></tr>
+    </table>
+
+    <h3 data-i18n="token_emission">5.3 Emission Schedule</h3>
+    <p data-i18n="token_emission_p">Emission went live on <strong>November 4, 2026</strong> (governance proposals #1 and #2). The inflation module mints once per day: <strong>10,800 NVM/day</strong> in the first year (~0.42 NVM per block at ~3.4 s blocks), and the yearly amount decreases by ~1.97% every year. There is no halving: unlike Bitcoin, the reward is never cut in half at once; it decreases a little every year, so half of the remaining supply is emitted in about 35 years. Because the curve is geometric, the total that can ever be emitted converges to the remaining ~200M NVM: supply approaches <strong>210,000,000 NVM</strong> but never exceeds it. 100% of emission goes to staking rewards (validators and delegators), minus the 2% community tax.</p>
+    <div class="chart-container">
+        <div class="chart-title" data-i18n="chart_emission">Circulating Supply Projection (on-chain parameters)</div>
+        <canvas id="emissionChart" height="300"></canvas>
+    </div>
+    <table>
+        <tr><th data-i18n="th_year">Year (date)</th><th data-i18n="th_circulating">Circulating NVM</th><th data-i18n="th_pct_supply">% of Max Supply</th><th data-i18n="th_mined">Emitted (cumulative)</th></tr>
+        <tr><td data-i18n="year_genesis">0 (Nov 2026)</td><td>9,998,010</td><td>4.76%</td><td>0</td></tr>
+        <tr><td>1 (Nov 2027)</td><td>13,950,810</td><td>6.64%</td><td>3,952,800</td></tr>
+        <tr><td>5 (Nov 2031)</td><td>28,956,973</td><td>13.79%</td><td>18,958,963</td></tr>
+        <tr><td>10 (Nov 2036)</td><td>46,109,892</td><td>21.96%</td><td>36,111,882</td></tr>
+        <tr><td>25 (Nov 2051)</td><td>88,419,043</td><td>42.10%</td><td>78,421,033</td></tr>
+        <tr><td>50 (Nov 2076)</td><td>136,087,098</td><td>64.80%</td><td>126,089,088</td></tr>
+        <tr><td>100 (Nov 2126)</td><td>182,683,212</td><td>86.99%</td><td>172,685,202</td></tr>
+        <tr><td>200 (Nov 2226)</td><td>206,268,801</td><td>98.22%</td><td>196,270,791</td></tr>
+        <tr style="color:var(--green);font-weight:600"><td>&infin;</td><td>&rarr; 210,000,000</td><td>100%</td><td>&rarr; 200,001,990</td></tr>
+    </table>
+
+    <h3 data-i18n="token_production">5.4 Live Network Parameters (Testnet)</h3>
+    <div class="chart-container">
+        <div class="chart-title" data-i18n="chart_production">Emission Rate &mdash; Year 1</div>
+        <canvas id="productionChart" height="250"></canvas>
+    </div>
+    <table>
+        <tr><th data-i18n="th_period">Parameter</th><th data-i18n="th_blocks">Value (verified on-chain)</th></tr>
+        <tr><td data-i18n="period_minute">Total supply (Nov 4, 2026)</td><td>10,008,810 NVM</td></tr>
+        <tr><td data-i18n="period_hour">New emission (inflation module enabled)</td><td>10,800 NVM/day</td></tr>
+        <tr><td data-i18n="period_day">Validator income</td><td>Emission + fees (~5,292 NVM/day per validator)</td></tr>
+        <tr><td data-i18n="period_week">Community tax on rewards</td><td>2%</td></tr>
+        <tr><td data-i18n="period_month">Bonded stake</td><td>~2,000,000 NVM / 2 active validators</td></tr>
+        <tr><td data-i18n="period_year">Average block time</td><td>~3.4 s</td></tr>
+    </table>
+
+    <h3 data-i18n="token_fees">5.5 Transaction Fees (EIP-1559)</h3>
+    <p data-i18n="token_fees_p">NovaMoney implements EIP-1559 dynamic fee pricing. Base fee adjusts automatically based on network utilization. Fees are not burned: the full fee (base + priority) is collected and distributed every block to validators and delegators in proportion to bonded stake, minus the 2% community tax.</p>
+    <table>
+        <tr><th data-i18n="th_operation">Operation</th><th data-i18n="th_gas_cost">Gas Cost</th><th data-i18n="th_fee_20gwei">Fee at 20 Gwei</th><th data-i18n="th_approx_usd">Approx. USD</th></tr>
+        <tr><td data-i18n="fee_transfer">NVM transfer</td><td>21,000</td><td>0.00042 NVM</td><td>~$0.001</td></tr>
+        <tr><td data-i18n="fee_erc20">ERC-20 transfer</td><td>~65,000</td><td>0.0013 NVM</td><td>~$0.003</td></tr>
+        <tr><td data-i18n="fee_deploy">ERC-20 deploy</td><td>~1,500,000</td><td>0.03 NVM</td><td>~$0.06</td></tr>
+        <tr><td data-i18n="fee_defi">Complex DeFi tx</td><td>~500,000</td><td>0.01 NVM</td><td>~$0.02</td></tr>
+    </table>
+</div>
+
+<!-- Smart Contracts -->
+<div class="section" id="smart-contracts">
+    <h2 data-i18n="sec_smart_contracts">6. Smart Contract Platform</h2>
+    <h3 data-i18n="sc_compat">6.1 Full EVM Compatibility</h3>
+    <p data-i18n="sc_compat_p">NovaMoney executes the exact same bytecode as Ethereum. Any contract compiled with Solidity, Vyper, Huff, or any EVM-targeting language will run identically.</p>
+    <table>
+        <tr><th data-i18n="th_standard">Standard</th><th data-i18n="th_support">Support</th><th data-i18n="th_use_case">Use Case</th></tr>
+        <tr><td>ERC-20</td><td style="color:var(--green)" data-i18n="support_full">Full</td><td data-i18n="sc_erc20_use">Fungible tokens, stablecoins</td></tr>
+        <tr><td>ERC-721</td><td style="color:var(--green)" data-i18n="support_full_721">Full</td><td data-i18n="sc_erc721_use">NFTs, unique assets</td></tr>
+        <tr><td>ERC-1155</td><td style="color:var(--green)" data-i18n="support_full_1155">Full</td><td data-i18n="sc_erc1155_use">Multi-token (gaming, collectibles)</td></tr>
+        <tr><td>ERC-4626</td><td style="color:var(--green)" data-i18n="support_full_4626">Full</td><td data-i18n="sc_erc4626_use">Tokenized vaults (DeFi)</td></tr>
+    </table>
+
+    <h3 data-i18n="sc_tooling">6.2 Developer Tooling</h3>
+    <p data-i18n="sc_tooling_p">Every Ethereum development tool works out of the box:</p>
+    <div class="stats-row">
+        <div class="card" style="text-align:center"><h3 style="margin-top:0;color:var(--accent2)">MetaMask</h3><p data-i18n="tool_metamask">Wallet &amp; signing</p></div>
+        <div class="card" style="text-align:center"><h3 style="margin-top:0;color:var(--yellow)">Hardhat</h3><p data-i18n="tool_hardhat">Test &amp; deploy</p></div>
+        <div class="card" style="text-align:center"><h3 style="margin-top:0;color:var(--cyan)">Foundry</h3><p data-i18n="tool_foundry">Fast testing</p></div>
+        <div class="card" style="text-align:center"><h3 style="margin-top:0;color:var(--green)">ethers.js</h3><p data-i18n="tool_ethers">JS/TS integration</p></div>
+        <div class="card" style="text-align:center"><h3 style="margin-top:0;color:var(--blue)">OpenZeppelin</h3><p data-i18n="tool_oz">Audited libraries</p></div>
+    </div>
+</div>
+
+<!-- APIs -->
+<div class="section" id="apis">
+    <h2 data-i18n="sec_apis">7. API &amp; Developer Experience</h2>
+    <p data-i18n="apis_p">NovaMoney exposes two public APIs; gRPC and CometBFT RPC are available when you run your own node:</p>
+    <table>
+        <tr><th>API</th><th data-i18n="th_port">Port</th><th data-i18n="th_protocol">Protocol</th><th data-i18n="th_use_case_api">Use Case</th></tr>
+        <tr><td>JSON-RPC</td><td>8545</td><td>JSON-RPC 2.0</td><td data-i18n="api_jsonrpc_use">MetaMask, ethers.js, standard Ethereum tooling (public: rpc.testnet.novamoney.io)</td></tr>
+        
+        <tr><td>Cosmos REST</td><td>1317</td><td>HTTP</td><td data-i18n="api_graphql_use">Staking, rewards, supply, inflation and governance (public: api.testnet.novamoney.io)</td></tr>
+        <tr><td>gRPC</td><td>9090</td><td>gRPC</td><td data-i18n="api_oracle_use">High-performance backend integrations (own node only)</td></tr>
+        <tr><td>CometBFT RPC</td><td>26657</td><td>HTTP/WS</td><td data-i18n="api_indexer_use">Consensus state, validator set, raw blocks (own node only)</td></tr>
+    </table>
+    <div class="code-block">// Connect to NovaMoney with ethers.js
+const provider = new ethers.JsonRpcProvider('https://rpc.testnet.novamoney.io');
+const balance = await provider.getBalance('0xAddress...');
+console.log('Balance:', ethers.formatEther(balance), 'NVM');</div>
+</div>
+
+<!-- Security -->
+<div class="section" id="security">
+    <h2 data-i18n="sec_security">8. Security</h2>
+    <h3 data-i18n="sec_lang_safety">8.1 Battle-Tested Stack</h3>
+    <div class="stats-row">
+        <div class="card"><h3 style="margin-top:0;color:var(--green)" data-i18n="sec_no_buffer">CometBFT</h3><p data-i18n="sec_no_buffer_p">BFT engine securing 50+ chains and billions in value</p></div>
+        <div class="card"><h3 style="margin-top:0;color:var(--green)" data-i18n="sec_no_uaf">Cosmos SDK</h3><p data-i18n="sec_no_uaf_p">Audited framework behind Cosmos Hub, Osmosis, dYdX</p></div>
+        <div class="card"><h3 style="margin-top:0;color:var(--green)" data-i18n="sec_no_race">go-ethereum EVM</h3><p data-i18n="sec_no_race_p">The most battle-tested EVM implementation in existence</p></div>
+        <div class="card"><h3 style="margin-top:0;color:var(--green)" data-i18n="sec_no_null">Fault-Injection Tested</h3><p data-i18n="sec_no_null_p">BFT halt and recovery verified on the live network</p></div>
+    </div>
+
+    <h3 data-i18n="sec_protocol">8.2 Protocol-Level Security</h3>
+    <table>
+        <tr><th data-i18n="th_mechanism">Mechanism</th><th data-i18n="th_protection">Protection</th></tr>
+        <tr><td data-i18n="sec_mech_pos">PoS slashing</td><td data-i18n="sec_prot_pos">Penalizes malicious validators</td></tr>
+        <tr><td data-i18n="sec_mech_nonce">Nonce validation</td><td data-i18n="sec_prot_nonce">Prevents transaction replay</td></tr>
+        <tr><td data-i18n="sec_mech_chain">EIP-155 chain ID</td><td data-i18n="sec_prot_chain">Prevents cross-chain replay</td></tr>
+        <tr><td data-i18n="sec_mech_gas">Gas limits</td><td data-i18n="sec_prot_gas">Prevents computational DoS</td></tr>
+        <tr><td data-i18n="sec_mech_merkle">Merkle proofs</td><td data-i18n="sec_prot_merkle">Enables state verification</td></tr>
+        <tr><td data-i18n="sec_mech_libp2p">Encrypted P2P (CometBFT)</td><td data-i18n="sec_prot_libp2p">Encrypted P2P communication</td></tr>
+    </table>
+</div>
+
+<!-- Use Cases -->
+<div class="section" id="use-cases">
+    <h2 data-i18n="sec_use_cases">9. Use Cases</h2>
+    <div class="stats-row">
+        <div class="card">
+            <h3 style="margin-top:0;color:var(--accent2)" data-i18n="uc_rwa">Real-World Assets (RWA)</h3>
+            <ul>
+                <li data-i18n="uc_rwa_li1">Fractional property ownership (ERC-20)</li>
+                <li data-i18n="uc_rwa_li2">On-chain bonds and securities</li>
+                <li data-i18n="uc_rwa_li3">Commodity-backed tokens</li>
+                <li data-i18n="uc_rwa_li4">Invoice factoring</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;color:var(--cyan)">DeFi</h3>
+            <ul>
+                <li data-i18n="uc_defi_li1">DEX (Uniswap-style AMMs)</li>
+                <li data-i18n="uc_defi_li2">Lending &amp; borrowing</li>
+                <li data-i18n="uc_defi_li3">Stablecoin protocols</li>
+                <li data-i18n="uc_defi_li4">Yield aggregators</li>
+            </ul>
+        </div>
+    </div>
+    <div class="stats-row">
+        <div class="card">
+            <h3 style="margin-top:0;color:var(--green)" data-i18n="uc_enterprise">Enterprise</h3>
+            <ul>
+                <li data-i18n="uc_ent_li1">Supply chain tracking</li>
+                <li data-i18n="uc_ent_li2">Digital identity</li>
+                <li data-i18n="uc_ent_li3">Voting &amp; governance</li>
+                <li data-i18n="uc_ent_li4">Cross-border payments</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;color:var(--yellow)" data-i18n="uc_gaming">Gaming &amp; NFTs</h3>
+            <ul>
+                <li data-i18n="uc_game_li1">In-game currencies (ERC-20)</li>
+                <li data-i18n="uc_game_li2">NFT items (ERC-721)</li>
+                <li data-i18n="uc_game_li3">Multi-token economies (ERC-1155)</li>
+                <li data-i18n="uc_game_li4">On-chain game logic</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Roadmap -->
+<div class="section" id="roadmap">
+    <h2 data-i18n="sec_roadmap">10. Roadmap</h2>
+    <div class="roadmap">
+        <div class="roadmap-item completed">
+            <h4 data-i18n="road_phase1">Phase 1 &mdash; Foundation <span class="tag-done">COMPLETED</span></h4>
+            <ul>
+                <li data-i18n="road_p1_li1">Core blockchain on Cosmos SDK + CometBFT</li>
+                <li data-i18n="road_p1_li2">EVM execution via go-ethereum</li>
+                <li data-i18n="road_p1_li3">Tendermint BFT Proof of Stake with instant finality</li>
+                <li data-i18n="road_p1_li4">CometBFT P2P networking with state-sync</li>
+                <li data-i18n="road_p1_li5">JSON-RPC server (22 methods, MetaMask compatible)</li>
+                <li data-i18n="road_p1_li6">On-chain staking with slashing and jail</li>
+                <li data-i18n="road_p1_li7">Block explorer and API dashboard</li>
+                <li data-i18n="road_p1_li8">Public EVM JSON-RPC and Cosmos REST APIs</li>
+            </ul>
+        </div>
+        <div class="roadmap-item active">
+            <h4 data-i18n="road_phase2">Phase 2 &mdash; Testnet <span class="tag-progress">IN PROGRESS</span></h4>
+            <ul>
+                <li data-i18n="road_p2_li1">Public testnet with 2 active validators (third validator, on a second datacenter, being restored)</li>
+                <li data-i18n="road_p2_li2">Faucet web application</li>
+                <li data-i18n="road_p2_li3">External security audit</li>
+                <li data-i18n="road_p2_li4">Performance benchmarking (measured: 209 TPS peak, 125 sustained)</li>
+                <li data-i18n="road_p2_li5">Documentation portal</li>
+            </ul>
+        </div>
+        <div class="roadmap-item">
+            <h4 data-i18n="road_phase3">Phase 3 &mdash; Mainnet <span class="tag-future">PLANNED</span></h4>
+            <ul>
+                <li data-i18n="road_p3_li1">Genesis ceremony with founding validators</li>
+                <li data-i18n="road_p3_li2">Mainnet launch</li>
+                <li data-i18n="road_p3_li3">Exchange listings</li>
+                <li data-i18n="road_p3_li4">Bridge to Ethereum (wNVM <-> NVM)</li>
+            </ul>
+        </div>
+        <div class="roadmap-item">
+            <h4 data-i18n="road_phase4">Phase 4 &mdash; Ecosystem <span class="tag-future">PLANNED</span></h4>
+            <ul>
+                <li data-i18n="road_p4_li1">Developer grants program</li>
+                <li data-i18n="road_p4_li2">DeFi protocol partnerships</li>
+                <li data-i18n="road_p4_li3">RWA pilot projects</li>
+                <li data-i18n="road_p4_li4">Mobile wallet</li>
+            </ul>
+        </div>
+        <div class="roadmap-item">
+            <h4 data-i18n="road_phase5">Phase 5 &mdash; Scale <span class="tag-future">PLANNED</span></h4>
+            <ul>
+                <li data-i18n="road_p5_li1">Validator set expansion beyond 100</li>
+                <li data-i18n="road_p5_li2">Cross-chain bridges (Solana, Polkadot)</li>
+                <li data-i18n="road_p5_li3">Light client implementation</li>
+                <li data-i18n="road_p5_li4">EIP-4844 blob support for rollups</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Conclusion -->
+<div class="section" id="conclusion">
+    <h2 data-i18n="sec_conclusion">11. Conclusion</h2>
+    <p data-i18n="conclusion_p1">NovaMoney is not another Ethereum fork with a new logo. It combines the two most battle-tested stacks in the industry &mdash; CometBFT BFT consensus and the go-ethereum EVM &mdash; into a fast, low-cost, fully Ethereum-compatible Layer 1 built for the long term.</p>
+    <p data-i18n="conclusion_p2">With a 210 million token cap enforced on-chain by a decaying emission schedule, a Proof of Stake consensus that rewards honest participation, and full compatibility with the world's largest smart contract ecosystem, NovaMoney provides the infrastructure for the next generation of decentralized applications.</p>
+    <p style="font-size:1.1rem;color:var(--text);margin-top:24px" data-i18n="conclusion_p3"><strong>The code is open. The rules are transparent. The network is ready.</strong></p>
+    <div style="margin-top:32px;display:flex;gap:16px;flex-wrap:wrap">
+        <a href="https://github.com/SucrePro/redcripto" style="background:var(--accent);color:#fff;padding:12px 24px;border-radius:8px;font-weight:600;text-decoration:none" data-i18n="btn_github">View on GitHub</a>
+        <a href="https://explorer.testnet.novamoney.io" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:12px 24px;border-radius:8px;font-weight:600;text-decoration:none" data-i18n="btn_explorer">Block Explorer</a>
+        <a href="https://testnet.novamoney.io" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:12px 24px;border-radius:8px;font-weight:600;text-decoration:none" data-i18n="btn_home">Home</a>
+    </div>
+</div>
+
+</div>
+
+<!-- Footer -->
+<div class="wp-footer">
+    <p data-i18n="footer_license">NovaMoney is open-source software released under the MIT / Apache-2.0 dual license.</p>
+    <p style="margin-top:8px" data-i18n="footer_github">GitHub: <a href="https://github.com/SucrePro/redcripto">github.com/SucrePro/redcripto</a></p>
+    <p style="margin-top:16px;color:var(--text3)" data-i18n="footer_rights">&copy; 2026 NovaMoney. All rights reserved.</p>
+</div>
+
+<!-- Back to top -->
+<a href="#" class="back-top" id="backTop">&uarr;</a>
+
+<!-- Chart.js CDN -->
+<!-- Chart.js 4.4.0, self-hosted (npm tarball, registry integrity verified 2026-11-04) -->
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="/js/whitepaper.js"></script>
+<script src="assets/nova-chain.js" defer></script>
+<script src="/assets/testnet-banner.js" defer></script>
+<script src="/js/actions.js"></script>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaMoney IDE — Smart Contract Studio</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg2: #12121a;
+            --bg3: #1a1a2e;
+            --border: #2a2a3e;
+            --text: #e0e0e0;
+            --text2: #8888aa;
+            --accent: #8b5cf6;
+            --accent2: #a855f7;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --blue: #3498db;
+            --yellow: #f39c12;
+            --orange: #e67e22;
+            --mono: 'Courier New', monospace;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header h1 { font-size: 18px; color: var(--accent2); font-weight: 700; }
+        .header h1 span { color: var(--text2); font-weight: 400; font-size: 13px; }
+        .header-links { display: flex; gap: 12px; }
+        .header-links a {
+            color: var(--text2); font-size: 13px; padding: 6px 12px;
+            border: 1px solid var(--border); border-radius: 6px; transition: all 0.2s;
+        }
+        .header-links a:hover { color: var(--text); border-color: var(--accent); text-decoration: none; }
+        .wallet-btn {
+            background: var(--accent); color: white; border: none;
+            padding: 8px 18px; border-radius: 6px; cursor: pointer;
+            font-weight: 600; font-size: 13px; transition: background 0.2s;
+        }
+        .wallet-btn:hover { background: var(--accent2); }
+        .wallet-btn.connected { background: var(--green); }
+        .wallet-info { font-size: 12px; color: var(--text2); font-family: var(--mono); }
+
+        /* Main layout */
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left panel - Editor */
+        .editor-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            min-width: 0;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .toolbar select, .toolbar input {
+            background: var(--bg3); border: 1px solid var(--border);
+            color: var(--text); padding: 6px 10px; border-radius: 4px; font-size: 12px;
+        }
+        .toolbar select { cursor: pointer; }
+        .toolbar-btn {
+            padding: 6px 16px; border-radius: 4px; border: none;
+            cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.2s;
+        }
+        .btn-compile { background: var(--blue); color: white; }
+        .btn-compile:hover { background: #2980b9; }
+        .btn-deploy { background: var(--green); color: white; }
+        .btn-deploy:hover { background: #27ae60; }
+        .btn-deploy:disabled { background: var(--bg3); color: var(--text2); cursor: not-allowed; }
+        .toolbar-spacer { flex: 1; }
+        .toolbar label { font-size: 12px; color: var(--text2); }
+
+        /* Templates */
+        .template-bar {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+        }
+        .template-bar span { font-size: 11px; color: var(--text2); white-space: nowrap; }
+        .tpl-btn {
+            background: var(--bg3); border: 1px solid var(--border);
+            color: var(--text2); padding: 4px 10px; border-radius: 4px;
+            cursor: pointer; font-size: 11px; white-space: nowrap; transition: all 0.2s;
+        }
+        .tpl-btn:hover { border-color: var(--accent); color: var(--text); }
+
+        /* Editor container */
+        .editor-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        #editor { width: 100%; height: 100%; }
+
+        /* Right panel */
+        .right-panel {
+            width: 420px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* Panel tabs */
+        .panel-tabs {
+            display: flex;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .panel-tab {
+            padding: 10px 16px; cursor: pointer; font-size: 12px;
+            color: var(--text2); border-bottom: 2px solid transparent;
+            transition: all 0.2s; font-weight: 500;
+        }
+        .panel-tab.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+        .panel-tab:hover { color: var(--text); }
+
+        /* Panel content */
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+        .panel-section { display: none; }
+        .panel-section.active { display: block; }
+
+        /* Console / Output */
+        .console {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px;
+            font-family: var(--mono);
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        .console .info { color: var(--blue); }
+        .console .success { color: var(--green); }
+        .console .error { color: var(--red); }
+        .console .warn { color: var(--yellow); }
+
+        /* ABI / Interaction */
+        .contract-section {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .contract-section-header {
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .contract-section-header:hover { color: var(--text); }
+        .contract-section-body { padding: 10px 12px; }
+
+        .fn-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        .fn-header {
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-family: var(--mono);
+        }
+        .fn-badge {
+            display: inline-block; padding: 2px 6px; border-radius: 3px;
+            font-size: 10px; font-weight: 700; text-transform: uppercase;
+        }
+        .fn-badge.read { background: rgba(52,152,219,0.2); color: var(--blue); }
+        .fn-badge.write { background: rgba(230,126,34,0.2); color: var(--orange); }
+        .fn-badge.payable { background: rgba(46,204,113,0.2); color: var(--green); }
+        .fn-name { font-weight: 600; color: var(--text); }
+        .fn-body { padding: 8px 10px; border-top: 1px solid var(--border); }
+        .fn-input {
+            display: flex; gap: 6px; margin-bottom: 6px; align-items: center;
+        }
+        .fn-input input {
+            flex: 1; background: var(--bg); border: 1px solid var(--border);
+            color: var(--text); padding: 6px 8px; border-radius: 4px;
+            font-size: 12px; font-family: var(--mono);
+        }
+        .fn-input label { font-size: 11px; color: var(--text2); min-width: 80px; }
+        .fn-btn {
+            padding: 5px 14px; border: none; border-radius: 4px;
+            cursor: pointer; font-size: 11px; font-weight: 600; transition: all 0.2s;
+        }
+        .fn-btn.read-btn { background: var(--blue); color: white; }
+        .fn-btn.write-btn { background: var(--orange); color: white; }
+        .fn-btn.payable-btn { background: var(--green); color: white; }
+        .fn-result {
+            margin-top: 6px; padding: 6px 8px;
+            background: var(--bg); border-radius: 4px;
+            font-family: var(--mono); font-size: 11px;
+            color: var(--green); word-break: break-all;
+            display: none;
+        }
+
+        /* ABI textarea */
+        .abi-display {
+            width: 100%; min-height: 120px; resize: vertical;
+            background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+            color: var(--text2); padding: 8px; font-family: var(--mono); font-size: 11px;
+        }
+
+        /* Bytecode display */
+        .bytecode-display {
+            width: 100%; min-height: 60px; resize: vertical;
+            background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+            color: var(--text2); padding: 8px; font-family: var(--mono); font-size: 11px;
+            word-break: break-all;
+        }
+
+        /* Deploy form */
+        .deploy-form { margin-top: 8px; }
+        .deploy-input {
+            display: flex; gap: 6px; margin-bottom: 8px; align-items: center;
+        }
+        .deploy-input label { font-size: 12px; color: var(--text2); min-width: 60px; }
+        .deploy-input input {
+            flex: 1; background: var(--bg); border: 1px solid var(--border);
+            color: var(--text); padding: 6px 8px; border-radius: 4px;
+            font-size: 12px; font-family: var(--mono);
+        }
+
+        /* Contract address result */
+        .deployed-addr {
+            padding: 10px; background: rgba(46,204,113,0.1);
+            border: 1px solid var(--green); border-radius: 6px;
+            margin-top: 10px; font-family: var(--mono); font-size: 12px;
+        }
+        .deployed-addr a { color: var(--green); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text2); }
+
+        /* Status indicator */
+        .status-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            display: inline-block; margin-right: 6px;
+        }
+        .status-dot.online { background: var(--green); }
+        .status-dot.offline { background: var(--red); }
+
+        /* Copy button */
+        .copy-btn {
+            background: none; border: 1px solid var(--border); color: var(--text2);
+            padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;
+        }
+        .copy-btn:hover { border-color: var(--accent); color: var(--text); }
+
+        /* Gas settings */
+        .gas-row {
+            display: flex; gap: 8px; align-items: center;
+            margin-bottom: 8px;
+        }
+        .gas-row label { font-size: 11px; color: var(--text2); min-width: 70px; }
+        .gas-row input {
+            width: 100px; background: var(--bg); border: 1px solid var(--border);
+            color: var(--text); padding: 4px 8px; border-radius: 4px;
+            font-size: 12px; font-family: var(--mono);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main { flex-direction: column; }
+            .editor-panel { border-right: none; border-bottom: 1px solid var(--border); min-height: 50vh; }
+            .right-panel { width: 100%; }
+            .header { flex-direction: column; gap: 8px; align-items: flex-start; }
+            .header-links { flex-wrap: wrap; }
+        }
+        @media (max-width: 600px) {
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .template-bar { flex-wrap: wrap; }
+            .right-panel { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-left">
+        <h1>NovaMoney <span>Smart Contract IDE</span></h1>
+        <div class="header-links">
+            <a id="explorerLink" href="https://explorer.testnet.novamoney.io/">Explorer</a>
+            <a id="dashboardLink" href="https://explorer.testnet.novamoney.io/dashboard.html">Dashboard</a>
+            <a href="https://explorer.testnet.novamoney.io/ide-guide.html" style="background:var(--accent);color:white;border-color:var(--accent);">Guide</a>
+            <a href="https://docs.testnet.novamoney.io" target="_blank">Docs</a>
+        </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+        <span class="wallet-info" id="walletInfo"></span>
+        <button class="wallet-btn" id="connectBtn" data-call="connectWallet">Connect Wallet</button>
+    </div>
+</div>
+
+<!-- Main layout -->
+<div class="main">
+
+    <!-- Left: Editor -->
+    <div class="editor-panel">
+        <div class="toolbar">
+            <label>Compiler:</label>
+            <!-- Only the compiler the worker actually loads (vendor/soljson-v0.8.39.js);
+                 other versions here were cosmetic and broke source verification. -->
+            <select id="compilerVersion">
+                <option value="v0.8.39+commit.ce47f2c8" selected>v0.8.39</option>
+            </select>
+            <label>EVM:</label>
+            <!-- NovaMoney's EVM (evmos v20) runs up to Shanghai: PUSH0 works, Cancun opcodes
+                 (MCOPY/TSTORE) are "invalid opcode". solc >= 0.8.25 defaults to Cancun or later,
+                 so the EVM target must always be set explicitly here (CN-022, tested 2026-11-22). -->
+            <select id="evmVersion" title="NovaMoney supports up to Shanghai (Cancun, Prague and Osaka are not supported)">
+                <option value="shanghai" selected>Shanghai (max)</option>
+                <option value="paris">Paris</option>
+                <option value="london">London</option>
+            </select>
+            <label>Optimize:</label>
+            <input type="checkbox" id="optimize" checked>
+            <div class="toolbar-spacer"></div>
+            <button class="toolbar-btn btn-compile" data-call="compile" id="compileBtn">Compile</button>
+            <button class="toolbar-btn btn-deploy" data-call="deploy" id="deployBtn" disabled>Deploy</button>
+        </div>
+        <div class="template-bar">
+            <span>Templates:</span>
+            <button class="tpl-btn" data-call="loadTemplate" data-args="[&quot;erc20&quot;]">ERC-20 Token</button>
+            <button class="tpl-btn" data-call="loadTemplate" data-args="[&quot;erc721&quot;]">ERC-721 NFT</button>
+            <button class="tpl-btn" data-call="loadTemplate" data-args="[&quot;storage&quot;]">Simple Storage</button>
+            <button class="tpl-btn" data-call="loadTemplate" data-args="[&quot;multisig&quot;]">MultiSig Wallet</button>
+            <button class="tpl-btn" data-call="loadTemplate" data-args="[&quot;stablecoin&quot;]">Stablecoin</button>
+        </div>
+        <div class="editor-container">
+            <div id="editor"></div>
+        </div>
+    </div>
+
+    <!-- Right: Output panels -->
+    <div class="right-panel">
+        <div class="panel-tabs">
+            <div class="panel-tab active" data-call="switchPanel" data-args="[&quot;compile-out&quot;]">Output</div>
+            <div class="panel-tab" data-call="switchPanel" data-args="[&quot;deploy-out&quot;]">Deploy</div>
+            <div class="panel-tab" data-call="switchPanel" data-args="[&quot;interact-out&quot;]">Interact</div>
+            <div class="panel-tab" data-call="switchPanel" data-args="[&quot;abi-out&quot;]">ABI</div>
+        </div>
+        <div class="panel-content">
+
+            <!-- Compile Output -->
+            <div class="panel-section active" id="compile-out">
+                <div class="console" id="console">
+                    <div class="info">Welcome to NovaMoney Smart Contract IDE</div>
+                    <div class="info">Chain ID: 7575757 | RPC: auto-detected</div>
+                    <div class="info">Write your Solidity code and click "Compile"</div>
+                    <div class="info">Loading Solidity compiler...</div>
+                </div>
+                <div class="contract-section" id="warningsSection" style="display:none">
+                    <div class="contract-section-header" data-display-toggle=".contract-section-body" data-in-parent>
+                        Warnings <span id="warningCount"></span>
+                    </div>
+                    <div class="contract-section-body" style="display:none">
+                        <div id="warningsList" style="font-size:12px;color:var(--yellow);font-family:var(--mono);white-space:pre-wrap;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deploy panel -->
+            <div class="panel-section" id="deploy-out">
+                <div style="margin-bottom:12px">
+                    <label style="font-size:13px;font-weight:600;color:var(--text)">Contract:</label>
+                    <select id="contractSelect" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:4px;font-size:12px;"></select>
+                </div>
+
+                <div id="constructorArgs"></div>
+
+                <div style="margin-bottom:12px">
+                    <label style="font-size:12px;color:var(--text2)">Value (NVM):</label>
+                    <input type="text" id="deployValue" value="0" style="width:100%;margin-top:4px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:4px;font-size:12px;font-family:var(--mono);">
+                </div>
+
+                <div class="contract-section">
+                    <div class="contract-section-header" data-display-toggle=".contract-section-body" data-in-parent>
+                        Gas Settings <span style="font-size:10px;color:var(--text2)">(click to expand)</span>
+                    </div>
+                    <div class="contract-section-body" style="display:none">
+                        <div class="gas-row">
+                            <label>Gas Limit:</label>
+                            <input type="text" id="gasLimit" value="3000000">
+                        </div>
+                        <div class="gas-row">
+                            <label>Gas Price:</label>
+                            <input type="text" id="gasPrice" value="20">
+                            <span style="font-size:11px;color:var(--text2)">Gwei</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="toolbar-btn btn-deploy" data-call="deploy" id="deployBtn2" disabled style="width:100%;padding:10px;font-size:14px;margin-top:8px;">
+                    Deploy Contract
+                </button>
+
+                <div id="deployResult"></div>
+            </div>
+
+            <!-- Interact panel -->
+            <div class="panel-section" id="interact-out">
+                <div style="margin-bottom:10px">
+                    <label style="font-size:12px;color:var(--text2)">Contract Address:</label>
+                    <div style="display:flex;gap:6px;margin-top:4px;">
+                        <input type="text" id="interactAddr" placeholder="0x..." style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:4px;font-size:12px;font-family:var(--mono);">
+                        <button class="toolbar-btn btn-compile" data-call="loadInteract" style="font-size:11px;padding:6px 12px;">Load</button>
+                    </div>
+                </div>
+                <div id="interactFunctions"></div>
+            </div>
+
+            <!-- ABI panel -->
+            <div class="panel-section" id="abi-out">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                    <label style="font-size:13px;font-weight:600;color:var(--text)">ABI</label>
+                    <button class="copy-btn" data-call="copyABI">Copy ABI</button>
+                </div>
+                <textarea class="abi-display" id="abiDisplay" readonly></textarea>
+
+                <div style="display:flex;justify-content:space-between;margin-top:12px;margin-bottom:8px;">
+                    <label style="font-size:13px;font-weight:600;color:var(--text)">Bytecode</label>
+                    <button class="copy-btn" data-call="copyBytecode">Copy Bytecode</button>
+                </div>
+                <textarea class="bytecode-display" id="bytecodeDisplay" readonly></textarea>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Monaco Editor from CDN -->
+<script src="/vendor/monaco/vs/loader.js"></script>
+
+<!-- Keccak256 for function selectors -->
+<script src="/vendor/sha3.min.js"></script>
+<!-- Solidity Compiler: loaded via Web Worker for reliability -->
+
+<script src="/js/ide.js"></script>
+<script src="/testnet-banner.js" defer></script>
+<script src="/js/actions.js"></script>
+</body>
+</html>

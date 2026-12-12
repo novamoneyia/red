@@ -1,0 +1,25 @@
+[Unit]
+Description=NovaMoney Scan indexer (history, tokens, stats API on 127.0.0.1:3005)
+After=network-online.target novamoney-cosmos.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=novamoney
+Group=novamoney
+# Install: cp deploy/indexer/indexer.py /usr/local/bin/novamoney-indexer
+ExecStart=/usr/bin/python3 /usr/local/bin/novamoney-indexer
+Environment=INDEXER_DB=/var/lib/novamoney-indexer/index.db
+StateDirectory=novamoney-indexer
+StateDirectoryMode=0750
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

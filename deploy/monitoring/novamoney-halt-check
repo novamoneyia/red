@@ -1,0 +1,83 @@
+#!/bin/bash
+# Chain halt monitor (incident 2026-11-20: the chain stopped 73 min and nothing alerted).
+# Alerts via Telegram when no block was produced for > MAX_AGE s, a node (val1, val2 or the
+# non-validator rpc-node) stops answering or lags > MAX_LAG blocks, or an AppHash mismatch / consensus
+# failure or a lost IAVL write ('iavl set error') is logged.
+# Alerts when the set of problems changes and every REPEAT_MIN while it lasts; announces
+# recovery. Cron: every minute (novamoney-ops). DRY_RUN=1 prints instead of alerting.
+set -u
+MAX_AGE=${MAX_AGE:-60}
+MAX_LAG=${MAX_LAG:-20}
+REPEAT_MIN=${REPEAT_MIN:-30}
+STATE=${STATE_DIR:-/var/lib/novamoney-halt-check}
+mkdir -p "$STATE"
+
+# External dead-man's switch (U6): healthchecks.io alerts if these pings stop, i.e. when the
+# whole VPS/cron is down and this script can't alert by itself. URL kept off-repo (it's a token).
+HC_FILE=${HC_FILE:-/etc/novamoney/hc-ping-url}
+hc_ping() {
+    [ "${DRY_RUN:-0}" = 1 ] || [ ! -r "$HC_FILE" ] && return 0
+    curl -fsS -m 10 --retry 3 -o /dev/null "$(tr -d '[:space:]' < "$HC_FILE")$1" || true
+}
+
+alert() {
+    if [ "${DRY_RUN:-0}" = 1 ]; then echo "ALERT: $1"; else /usr/local/bin/novamoney-alert "$1"; fi
+}
+
+PROBLEMS=$(python3 - "$MAX_AGE" "$MAX_LAG" <<'EOF'
+import json, sys, time, urllib.request
+from datetime import datetime
+max_age, max_lag = int(sys.argv[1]), int(sys.argv[2])
+nodes = {'val1': 26657, 'val2': 26667, 'rpc-node': 26677}  # rpc-node = non-validator (I3)
+heights, out = {}, []
+for name, port in nodes.items():
+    try:
+        s = json.load(urllib.request.urlopen(f'http://127.0.0.1:{port}/status', timeout=5))['result']['sync_info']
+        heights[name] = (int(s['latest_block_height']), s['latest_block_time'])
+    except Exception:
+        out.append(f'{name} CometBFT RPC :{port} not responding')
+if heights:
+    top, ts = max(heights.values())
+    age = int(time.time() - datetime.fromisoformat(ts[:19] + '+00:00').timestamp())  # drop nanoseconds
+    if age > max_age:
+        out.append(f'CHAIN HALTED: no block for {age}s (last #{top})')
+    for name, (h, _) in heights.items():
+        if top - h > max_lag:
+            out.append(f'{name} lagging {top - h} blocks (#{h} vs #{top})')
+print('\n'.join(out))
+EOF
+)
+
+BAD=$(journalctl -u novamoney-cosmos -u novamoney-cosmos-val2 -u novamoney-cosmos-rpc --since "-2min" --no-pager -q 2>/dev/null \
+      | grep -cE 'wrong Block.Header.AppHash|CONSENSUS FAILURE')
+if [ "${BAD:-0}" -gt 0 ]; then
+    PROBLEMS="${PROBLEMS:+$PROBLEMS
+}AppHash mismatch / consensus failure in logs ($BAD lines, last 2 min) - playbook 6b in docs/iso27001/RESPUESTA-INCIDENTES.md"
+fi
+# P10: a failed IAVL write is only logged by the SDK and the write is lost (root cause of the
+# 2026-11-20 halt, cosmos/iavl#1007). If it happens on every node the state is lost silently,
+# with no halt, so this alerts even while blocks keep coming.
+LOST=$(journalctl -u novamoney-cosmos -u novamoney-cosmos-val2 -u novamoney-cosmos-rpc --since "-2min" --no-pager -q 2>/dev/null       | grep -cE 'iavl set error|Value missing for key')
+if [ "${LOST:-0}" -gt 0 ]; then
+    PROBLEMS="${PROBLEMS:+$PROBLEMS
+}IAVL write lost: 'iavl set error' / 'Value missing for key' in node logs ($LOST lines, last 2 min) - state may diverge or be lost"
+fi
+
+NOW=$(date +%s)
+KEY_FILE="$STATE/key"; LAST_FILE="$STATE/last_alert"
+PREV_KEY=$(cat "$KEY_FILE" 2>/dev/null || true)
+LAST=$(cat "$LAST_FILE" 2>/dev/null || echo 0)
+if [ -n "$PROBLEMS" ]; then
+    KEY=$(printf '%s' "$PROBLEMS" | tr -d '0-9')   # kind of problem, not the ever-changing numbers
+    if [ "$KEY" != "$PREV_KEY" ] || [ $((NOW - LAST)) -ge $((REPEAT_MIN * 60)) ]; then
+        alert "CRIT NovaMoney chain:
+$PROBLEMS"
+        echo "$NOW" > "$LAST_FILE"
+    fi
+    printf '%s' "$KEY" > "$KEY_FILE"
+    hc_ping /fail
+else
+    [ -n "$PREV_KEY" ] && alert "OK NovaMoney chain recovered: val1 and val2 producing blocks"
+    : > "$KEY_FILE"
+    hc_ping ""
+fi
